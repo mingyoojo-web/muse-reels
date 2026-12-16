@@ -12,12 +12,12 @@ Work through it top to bottom without asking the user anything. If a step fails,
 | Site (encrypted inbox for Meta's Muse agent) | same repo, branch `main`, served at `https://mingyoojo-web.github.io/muse-reels/` |
 | Plan sheet (Claude Docs workbook) | container `{"kind":"project","id":"KdtBN6aiA93SzbTpnHJBFZ"}`, node `bbbc5357-d178`, engine `workbook` |
 | Sheet tabs used | `인물 회차표` (episode plan), `인물 게시물` (captions), `떡밥 장부` (hooks), `인물 주제 후보` (next people), `<인물> 사실표` (facts per arc, e.g. `안중근 사실표`) |
-| Real photos of people | Google Drive folder `한국사 릴스 사진`, id `1Sp8qs8h9EHiopyaCmUOVYuDb4KNY7qcU`, files `<key>.jpg` |
+| Real photos of people | Notion: images on the `[사진 필요] ... (<key>.jpg)` pages of the TODO LIST. Also Google Drive folder `한국사 릴스 사진`, id `1Sp8qs8h9EHiopyaCmUOVYuDb4KNY7qcU` |
 | Notion TODO LIST | data source `collection://3a5a3453-4112-4881-933c-ca00494bd58e` (title `할 일`, `상태`, `분류`, `우선순위`, `마감일`, `메모`) |
 
 ## Hard rules (never break)
 
-- Never download a photo of a real person from the web, and never use movie posters or stills. Real photos come only from the Drive folder above, put there by the user.
+- Never download a photo of a real person from the web, and never use movie posters or stills. Real photos come only from the user: the Notion reminder pages or the Drive folder above.
 - Every fact in a script comes from the arc's fact tab (with its source). New facts are searched on the web, checked against the preferred sources in SKILL.md, and added to the fact tab before use. If a fact can't be confirmed, leave it out.
 - Follow SKILL.md (this branch) for structure: 5+ episodes per arc, 기승전결 in every episode, first episode of an arc cuts to black mid-sentence, hook in the first 3 s, next-episode tease at the end.
 - Spanish version is written in Spanish, not translated: voice `ef_dora`, `lang='es-419'`, `speed=0.9`, the `pause` dict from `scripts/ep_ahn_es.py`; every sentence names who acts; each episode repeats who is who (for example "Itō, el líder japonés", "Ahn, el joven coreano que quería la independencia de Corea"); from EP 2 on, line 2 is the `Recuerda:` line with a `cast:` card; silhouette tags use `NAME~ROLE`. Spell names for the voice the way they sound in Spanish (H is silent: write "Jirobumi", "Jarbín").
@@ -48,17 +48,23 @@ Today's episodes are the first 3 rows of `인물 회차표` whose `상태` is `�
 
 ## 3. Photos (do this before writing scripts)
 
+The user uploads real photos into Notion, on the `[사진 필요]` reminder pages in the TODO LIST. Google Drive folder `한국사 릴스 사진` is a second source (ahn.jpg and ito.jpg are there).
+
 For every person who appears on a `photo:` or `cast:` card in today's episodes AND in the next 3 planned episodes:
 - People from the photo era (about 1860 on) need a real photo. People from before photography (for example 사도세자, 단종, 이순신) get no photo card at all; do not ask for one.
-- Look for `<key>.jpg` in the Drive folder (`search_files` with `parentId = '1Sp8qs8h9EHiopyaCmUOVYuDb4KNY7qcU'`), download it with `download_file_content`; the tool result names the saved file path (`/tmp/claude-tool-results/...`). Copy it to `engine/scripts/photos/<key>.jpg`.
+- Find the photo, in this order:
+  1. Notion: query the TODO LIST for any row (any `상태`) whose `할 일` contains `<key>.jpg`. Fetch that page; an uploaded photo shows as `<image source="notion-file-block://...">`. Call `notion-get-file-content` with that exact reference; the result names the saved file (`/tmp/claude-tool-results/...`). Files over 5 MB come back as `file_too_large`: then log it and ask the user (in the reminder's 메모 and the final message) to upload a smaller photo.
+  2. Drive: `search_files` with `parentId = '1Sp8qs8h9EHiopyaCmUOVYuDb4KNY7qcU' and title contains '<key>'`, then `download_file_content`; the result names the saved file.
+- Convert whatever you got to JPEG at `engine/scripts/photos/<key>.jpg` (phone photos may be HEIC or PNG): `pip install --break-system-packages -q pillow-heif` then `python3 -c "import pillow_heif,sys; pillow_heif.register_heif_opener(); from PIL import Image, ImageOps; im=ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB'); im.thumbnail((1600,1600)); im.save(sys.argv[2], quality=92)" SRC DST`. Look at the photo (Read the file) and check it is a real photograph of that person, not a drawing, a movie still or someone else; if in doubt, don't use it and say so in the reminder.
 - If a photo is missing:
   - Do not render any episode that needs it today (the renderer refuses anyway). Render the others.
-  - Create a reminder in Notion (check first that an open one for the same file doesn't exist):
-    - `할 일`: `[사진 필요] <인물 이름> 실제 사진을 드라이브 '한국사 릴스 사진'에 <key>.jpg로 올려 주세요`
+  - Create a reminder in the Notion TODO LIST, unless an open one for the same file already exists:
+    - `할 일`: `[사진 필요] <인물 이름> 실제 사진을 이 페이지에 올려 주세요 (<key>.jpg)`
     - `우선순위`: `🔴 높음`, `분류`: `TikTok`, `상태`: `Not started`, `마감일`: the date the episode is planned (today, or tomorrow for look-ahead)
-    - `메모`: which episodes need it, that it goes on the EN and ES photo cards, that Claude may not download real people's photos from the web so the user must upload it, and the folder link `https://drive.google.com/drive/folders/1Sp8qs8h9EHiopyaCmUOVYuDb4KNY7qcU`
-  - Put the missing photos at the very top of the final push notification and message, e.g. `[사진 필요] 유관순 사진을 오늘 올려 주세요 (yu.jpg)`.
-- When a photo that had an open reminder is now in Drive, set that reminder's `상태` to `Done`.
+    - `메모`: which episodes need it; that it goes on the EN and ES photo cards; that Claude may not download real people's photos from the web, so the user must add one; how: open this page in Notion and add the photo as an image (under 5 MB, a real photograph of the person).
+    - Page body: one short paragraph saying the same thing, so it is clear where to put the photo.
+  - Put the missing photos at the very top of the final push notification and message, e.g. `[사진 필요] 유관순 사진을 노션 할 일에 올려 주세요 (yu.jpg)`.
+- When a reminder's photo has been picked up and used, set that reminder's `상태` to `Done` (keep the page: later runs fetch the same photo from it).
 
 ## 4. Write the episodes
 
