@@ -11,6 +11,7 @@ from PIL import Image
 from core import *
 import scenes
 import scenes_people  # noqa: F401  (registers crowd, photo and movie scenes)
+import scenes_joseon  # noqa: F401  (Joseon palace, courtroom, robe, banquet scenes)
 from scenes import REG
 from audio import synth, write_wav, SR as AUDIO_SR
 

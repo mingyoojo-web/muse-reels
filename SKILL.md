@@ -203,6 +203,19 @@ EPISODES = {
 
 그 밖의 장면 (scenes.py): drama_film, house_reveal, ghost, house_title, year(연도\|부제, 부제는 자동으로 작아짐. 숫자 하나도 됨: year:3\|YEARS), bricks, ginkgo, cornerstone, terrace_prison, stamp(도장\|아래 글씨, 예: stamp:TARGET\|ITŌ HIROBUMI), walker, door_open, hospital_bed, papers_reveal, papers_fly, declaration, typewriter(타자로 칠 글자, 예: typewriter:15 REASONS), route(두 지점 지도: route:wait\|A\|B 기차가 A로 다가옴, route:fail\|A\|B A에 붉은 X 뒤 B로, route:go\|A\|B A에서 B로), searchlight, handoff, shoe, telegraph(red), press(헤드라인\|신문 이름, 예: press:ITŌ IS COMING\|大東共報), reporter, village(ominous/church), crowd_manse, boots, church(enter/still), church_doors, church_fire, numbers(숫자1\|숫자2\|라벨1\|라벨2\|단위1\|단위2), memorial, bicycle(wheel), hospital, endcard(자동).
 
+18세기 조선 궁궐과 재판·감옥 장면 (scenes_joseon.py):
+
+| 장면 | 보여주는 것 | 인자 |
+|---|---|---|
+| palace | 여름 궁궐 마당, 계단 위의 왕, 줄지어 선 신하들, 무릎 꿇은 세자 | 모드\|왕 이름표\|다른 사람 이름표. 모드: court, order(왕이 명령, 세자가 엎드림), stop(스승들이 말림), bleed(신하가 이마를 찧음), boy(아이가 애원), drag(아이를 끌고 감), chest(뒤주를 들고 옴), point(왕이 뒤주를 가리킴, 심장 소리) |
+| chest | 뒤주 | close(뚜껑이 닫히고 자물쇠), wait(낮과 밤이 지나감) |
+| screen | 밤의 창호문에 비친 여인과 왕의 그림자 | 여인 이름표\|왕 이름표 |
+| court | 1910년 법정, 판사 셋과 방청객 | 모드(stand, speak, sentence)\|이름표 |
+| visitors | 감방에서 글 쓰는 사람에게 종이를 내미는 방문객 | 이름표 |
+| robe | 어머니가 지은 흰 옷 | sew\|이름표, give |
+| banquet | 잔을 드는 관리들의 저녁 만찬 | |
+| manuscript | 쓰다 만 책 원고 | 세로 제목(한자) |
+
 - 새 장면은 scenes_people.py처럼 `@reg('이름')`으로 Scene을 상속해 더한다. 캔버스는 1296x2304. 정적인 부분은 make_static, 움직이는 부분은 dyn, 소리는 events(시각, 'hit'·'thump'·'flash' 등), 화면 번쩍임은 flash, 흔들림은 kick.
 - 화면 글자와 파일 이름은 대본 파일의 UI로 언어별로 바꾼다(label, next, watch, nodes, stamp, numbers, file, zip 등).
 - 결과물 (out/<언어>/): `{시리즈 이름} Ep N.mp4`(1080x1920, 30fps, H.264, AAC, 자막·나레이션·효과음), `Ep N cut files EN.zip` / `Ep N cortes ES.zip`(자막 없는 컷, 나레이션, 효과음, 컷 목록), `test_N.jpg`.

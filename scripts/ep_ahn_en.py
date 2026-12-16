@@ -1,7 +1,7 @@
 # True Story: Korea - Arc 1 "Ahn Jung-geun", English. For viewers who know nothing about Korean history.
 # Each line: (caption, fact ids, scenes, big hook?, narration if different from the caption)
 # Fact ids: A## = Ahn Jung-geun fact table, M## = film table (plan sheet).
-# Arc plan (5 episodes, 기승전결 each): sheet tab "인물 회차표". EP4-5 are planned there, not scripted yet.
+# Arc plan (5 episodes, 기승전결 each): sheet tab "인물 회차표".
 
 SERIES = "True Story: Korea"
 VOICE = dict(voice='af_heart', lang='en-us', speed=1.1, max_seconds=57.0)
@@ -89,6 +89,54 @@ EPISODES = {
              "On October twenty-sixth, at Harbin Station, he kept his oath."),
             ("Then Japan questioned him. He gave [15 reasons] Itō had to die.", ["A26"], ["typewriter:15 REASONS"], False,
              "Then Japan questioned him. He gave fifteen reasons Ito had to die."),
+        ],
+    ),
+    4: dict(
+        title="15 Reasons",
+        next=("EP 5", "His Mother's Last Gift"),
+        lines=[
+            ("Why kill Itō? Ahn's first reason: [the murder of Korea's empress].", ["A26"], ["court:speak"], True,
+             "Why kill Ito? Ahn's first reason: the murder of Korea's empress."),
+            ("Ahn Jung-geun had shot [Itō Hirobumi], Japan's first prime minister.", ["A01", "A02"],
+             ["cast:ahn|AHN JUNG-GEUN|Korean independence fighter|ito|ITŌ HIROBUMI|Japan's first prime minister"], False,
+             "Ahn Joong-gun had shot Ito Hee-roh-boo-mee, Japan's first prime minister."),
+            ("His second reason: the treaty that put Korea under [Japan's control].", ["A26", "A03"],
+             ["photo:ito|ITŌ HIROBUMI|1841 – 1909"], False),
+            ("He gave his Japanese questioners [15 reasons], in writing.", ["A26"], ["typewriter:15 REASONS"], False,
+             "He gave his Japanese questioners fifteen reasons, in writing."),
+            ("February 1910. Ahn stands before [a Japanese court].", ["A24", "A07"], ["court:stand|AHN"], False,
+             "February, nineteen ten. Ahn stands before a Japanese court."),
+            ("He says he's no common criminal. He's [a soldier], fighting for independence.", ["A12", "A25"], ["court:speak|AHN"], False),
+            ("So he makes a demand: treat me as [a prisoner of war].", ["A25"], ["stamp:PRISONER OF WAR"], False),
+            ("Then, something strange. Japanese people bring him [brushes and paper].", ["A32"], ["visitors:AHN"], False),
+            ("They want his calligraphy. He leaves about [200 works], most of them for Japanese.", ["A32"], ["prison:write", "handprint"], False,
+             "They want his calligraphy. He leaves about two hundred works, most of them for Japanese."),
+            ("February 14. One week after the trial began: [death].", ["A07", "A24"], ["court:sentence"], False,
+             "February fourteenth. One week after the trial began: death."),
+            ("Should he appeal? The answer came from [his mother].", ["A27"], ["robe:sew"], False),
+        ],
+    ),
+    5: dict(
+        title="His Mother's Last Gift",
+        next=("EP 1", "Prince Sado: The King's Order"),
+        lines=[
+            ("On death row, Ahn got a gift from his mother: [the clothes he would die in].", ["A27", "A29"], ["robe:sew"], True),
+            ("Ahn Jung-geun, 30. He shot Itō, the man who put Korea under [Japan's control].", ["A05", "A06", "A03"],
+             ["photo:ahn|AHN JUNG-GEUN|1879 – 1910"], False,
+             "Ahn Joong-gun, thirty. He shot Ito, the man who put Korea under Japan's control."),
+            ("Her message, the story goes, was: [don't appeal].", ["A27"], ["robe:give"], False),
+            ("So he didn't. He asked only for time, to finish [his book].", ["A27", "A28"], ["prison:write"], False),
+            ("It was about [peace in East Asia]. He never got to finish it.", ["A28"], ["manuscript:東洋平和論"], False),
+            ("March 26, 1910. He put on [the clothes] his mother had made.", ["A29"], ["year:1910|MARCH 26", "robe:give"], False,
+             "March twenty-sixth, nineteen ten. He put on the clothes his mother had made."),
+            ("His last wish: that everyone there cheer together, [for peace].", ["A30"], ["prison:empty"], False),
+            ("Then, he was [executed].", ["A05", "A29"], ["gallows"], False),
+            ("That evening, the trial officials held [a party].", ["A31"], ["banquet"], False),
+            ("He'd asked to be buried in a free Korea. His body has [never been found].", ["A11", "A08", "A35"], ["dig"], False),
+            ("His story is the 2024 K-movie [Harbin], starring Hyun Bin.", ["M01", "M02"],
+             ["movie:HARBIN|2024 · HYUN BIN|ALSO: HERO (2022)"], False,
+             "His story is the twenty twenty-four K-movie Harbin, starring Hee-yun Bin."),
+            ("Next: a king who ordered [his own son] to die.", ["S02"], ["palace:court"], False),
         ],
     ),
 }
