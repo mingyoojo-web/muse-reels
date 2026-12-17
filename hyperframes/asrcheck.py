@@ -45,7 +45,9 @@ def recogniser(lang):
 def hear(audio, sr, lang):
     r = recogniser(lang)
     s = r.create_stream()
-    s.accept_waveform(sr, np.asarray(audio, dtype=np.float32))
+    # silence around the line: without it Whisper often drops the last word of a clip that ends abruptly
+    pad = np.zeros(int(0.8 * sr), np.float32)
+    s.accept_waveform(sr, np.concatenate([pad[:int(0.2 * sr)], np.asarray(audio, dtype=np.float32), pad]))
     r.decode_stream(s)
     return s.result.text.strip()
 

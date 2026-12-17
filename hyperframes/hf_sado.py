@@ -248,7 +248,7 @@ ES = dict(
                 ("En 1761, a escondidas del rey, Sado viaja a la ciudad de [Pyongyang] durante 20 días.", ["S18"],
                  ["palace:night", "route:SEÚL|PYONGYANG|north"], False,
                  "En mil setecientos sesenta y uno, a escondidas del rey, Sado viaja a la ciudad de Piong-yang durante veinte días."),
-                ("Un año después, un hombre presenta una lista: [diez acusaciones] contra Sado.", ["S19"], ["year:1762", "doc:10 ACUSACIONES|list10"], False),
+                ("Un año después, un hombre presenta una lista: [diez acusaciones] contra el príncipe Sado.", ["S19"], ["year:1762", "doc:10 ACUSACIONES|list10"], False),
                 ("Ese hombre es [ejecutado]. Pero el daño ya está hecho.", ["S19", "S01"], ["stamp:EJECUTADO", "king:stand|angry|@king"], False),
                 ("Semanas después, la madre de Sado avisa al rey: [Sado es peligroso].", ["S10"], ["screen:LA MADRE DE SADO~|YEONGJO~EL REY"], False),
                 ("¿Sado estaba enfermo? ¿O fue la política? Los historiadores [aún discuten].", ["S25"], ["split", "officials:point|prince"], False),
