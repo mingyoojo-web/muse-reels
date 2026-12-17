@@ -74,7 +74,7 @@ stamp + light leak; put it on the first shot of the recap line), `!sepia`, `!clo
 | `court` | stand, speak, sentence \| tag | 1910 Japanese courtroom, three judges, the accused from behind |
 | `prison` | write, empty \| tag | cell with bars, the prisoner writing with a brush |
 | `visitors` | tag | guards bringing paper and brushes through the bars |
-| `handprint` | | brush strokes and Ahn Jung-geun's palm print (short ring finger) |
+| `handprint` | `ring` | Ahn Jung-geun's real palm print (大韓國人), the photo the user gave: photo key `ahn_hand` (Drive folder `한국사 릴스 사진`). `ring` circles the short ring finger. Use it for every line about Ahn's finger or handprint; never draw the palm |
 | `doc` | title \| list (15 numbered rows), list10 (10 rows) or Hanja title for a manuscript | typed document or manuscript |
 | `robe` | sew, give \| tag | mother sewing white clothes / the folded clothes on a tray |
 | `gallows` | | rope and trapdoor (no body shown) |

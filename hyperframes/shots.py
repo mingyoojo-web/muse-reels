@@ -646,20 +646,48 @@ def s_visitors(c, a):
 
 @tag('handprint')
 def s_handprint(c, a):
+    """Ahn Jung-geun's left palm print (大韓國人), the photo the user gave (photo key ahn_hand). The ring finger is short:
+    he cut off its top joint in the 1909 pact. `handprint:ring` circles that finger. Without the photo, a drawn palm."""
     u = c.uid
-    strokes = ('<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><g fill="none" stroke="#141010" stroke-linecap="round">'
-               f'<path id="{u}-b1" d="M260 470 Q300 620 250 820" stroke-width="34" stroke-dasharray="420" stroke-dashoffset="420"/>'
-               f'<path id="{u}-b2" d="M200 560 L330 540" stroke-width="26" stroke-dasharray="160" stroke-dashoffset="160"/>'
-               f'<path id="{u}-b3" d="M210 700 Q270 690 330 720" stroke-width="26" stroke-dasharray="160" stroke-dashoffset="160"/></g></svg>')
-    h = bg('paper') + '<div class="hp-paper"></div>' + strokes + M.palm(f'{u}-palm')
-    css = '.hp-paper{position:absolute;left:150px;top:380px;width:780px;height:1180px;background:#f3e9cf;box-shadow:0 30px 60px rgba(0,0,0,.4)}'
-    t = c.t0 + min(1.0, c.d * .5)
-    js = ''
-    for k, (dl, du) in enumerate(((0.05, .45), (.4, .25), (.6, .25))):
-        js += f'tl.to("#{u}-b{k + 1}",{{strokeDashoffset:0,duration:{du},ease:"power2.out"}},{c.t0 + dl:.3f});\n'
-    js += f'tl.fromTo("#{u}-palm",{{opacity:0,scale:1.35}},{{opacity:1,scale:1,duration:.16,ease:"power4.in"}},{t:.3f});\n'
-    c.sfx += [(c.t0 + .05, 'crackle', 0.5), (t + .16, 'thump'), (t + .16, 'impact')]
-    return R(h, css=css, js=js, focus=('50% 45%',), fx=[('shake', t + .16, 4, 8)], bgc='#c9b088')
+    try:
+        src = c.photo('ahn_hand')
+    except SystemExit:
+        src = None
+    if src is None:
+        strokes = ('<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><g fill="none" stroke="#141010" stroke-linecap="round">'
+                   f'<path id="{u}-b1" d="M260 470 Q300 620 250 820" stroke-width="34" stroke-dasharray="420" stroke-dashoffset="420"/>'
+                   f'<path id="{u}-b2" d="M200 560 L330 540" stroke-width="26" stroke-dasharray="160" stroke-dashoffset="160"/>'
+                   f'<path id="{u}-b3" d="M210 700 Q270 690 330 720" stroke-width="26" stroke-dasharray="160" stroke-dashoffset="160"/></g></svg>')
+        h = bg('paper') + '<div class="hp-paper"></div>' + strokes + M.palm(f'{u}-palm')
+        css = '.hp-paper{position:absolute;left:150px;top:380px;width:780px;height:1180px;background:#f3e9cf;box-shadow:0 30px 60px rgba(0,0,0,.4)}'
+        t = c.t0 + min(1.0, c.d * .5)
+        js = ''
+        for k, (dl, du) in enumerate(((0.05, .45), (.4, .25), (.6, .25))):
+            js += f'tl.to("#{u}-b{k + 1}",{{strokeDashoffset:0,duration:{du},ease:"power2.out"}},{c.t0 + dl:.3f});\n'
+        js += f'tl.fromTo("#{u}-palm",{{opacity:0,scale:1.35}},{{opacity:1,scale:1,duration:.16,ease:"power4.in"}},{t:.3f});\n'
+        c.sfx += [(c.t0 + .05, 'crackle', 0.5), (t + .16, 'thump'), (t + .16, 'impact')]
+        return R(h, css=css, js=js, focus=('50% 45%',), fx=[('shake', t + .16, 4, 8)], bgc='#c9b088')
+    # photo: 750x1282, ring fingertip at 36.8% / 32% of the print
+    L, T, W = 150, 300, 780
+    H = round(W * 1282 / 750)
+    rx, ry = L + 0.368 * W, T + 0.32 * H
+    ring = 'ring' in a
+    h = (bg('paper') + f'<div class="hp-card" id="{u}-card"><div class="hp-img" style="background-image:url({src})"></div></div>')
+    if ring:
+        h += (f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><ellipse id="{u}-ring" cx="{rx:.0f}" cy="{ry + 10:.0f}" rx="74" ry="96" '
+              f'fill="none" stroke="#c8102e" stroke-width="10" stroke-dasharray="560" stroke-dashoffset="560" '
+              f'transform="rotate(-8 {rx:.0f} {ry:.0f})"/></svg>')
+    css = (f'.hp-card{{position:absolute;left:{L}px;top:{T}px;width:{W}px;height:{H}px;background:#f1e8d0;'
+           'box-shadow:0 30px 60px rgba(0,0,0,.45)}'
+           '.hp-img{position:absolute;inset:0;background-size:100% 100%;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.08)}')
+    t = c.t0 + min(0.25, c.d * .15)
+    js = f'tl.fromTo("#{u}-card",{{opacity:0,scale:1.22}},{{opacity:1,scale:1,duration:.18,ease:"power4.in"}},{t:.3f});\n'
+    c.sfx += [(t + .18, 'thump'), (t + .18, 'impact')]
+    if ring:
+        js += f'tl.to("#{u}-ring",{{strokeDashoffset:0,duration:.45,ease:"power2.out"}},{t + .55:.3f});\n'
+        c.sfx.append((t + .55, 'whoosh'))
+    focus = (f'{rx / 10.8:.0f}% {ry / 19.2:.0f}%', '50% 40%')
+    return R(h, css=css, js=js, focus=focus, fx=[('shake', t + .18, 4, 8)], bgc='#c9b088')
 
 
 @tag('doc')

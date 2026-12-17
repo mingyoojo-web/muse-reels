@@ -53,7 +53,7 @@ Today's episodes are the first 3 rows of `인물 회차표` whose `상태` is `�
 
 ## 3. Photos (do this before writing scripts)
 
-The user uploads real photos into Notion, on the `[사진 필요]` reminder pages in the TODO LIST. Google Drive folder `한국사 릴스 사진` is a second source (ahn.jpg and ito.jpg are there).
+The user uploads real photos into Notion, on the `[사진 필요]` reminder pages in the TODO LIST. Google Drive folder `한국사 릴스 사진` is a second source (ahn.jpg, ito.jpg and ahn_hand.jpg are there). `ahn_hand.jpg` is Ahn Jung-geun's real palm print (大韓國人), given by the user on 2026-12-17: the `handprint` shot shows it, and any line about Ahn's cut finger or his handprint uses `handprint` (add `ring` to circle the finger). Fetch it like a person's photo whenever an episode uses `handprint`; never draw the palm instead.
 
 For every person who appears on a `photo:` or `cast:` card in today's episodes AND in the next 3 planned episodes:
 - People from the photo era (about 1860 on) need a real photo. People from before photography (for example 사도세자, 단종, 이순신) get no photo card at all; do not ask for one.
