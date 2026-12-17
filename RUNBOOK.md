@@ -1,6 +1,6 @@
 # Daily run: Korean history reels (EN + ES) for the muse site
 
-This file is the procedure for the scheduled task that runs every morning (America/Los_Angeles).
+This file is the procedure for the scheduled task that runs every night at about 10 PM (America/Los_Angeles). The night's videos are for the NEXT day: they go on the site dated tomorrow, and Muse posts them during tomorrow (9 AM, 1 PM, 6 PM). Below, "post date" means tomorrow's LA date: `TZ=America/Los_Angeles date -d tomorrow +%F`.
 Work through it top to bottom without asking the user anything. If a step fails, log it to Notion
 (step 9) and keep going with whatever can still be done. Reply to the user in Korean (해요체).
 
@@ -63,7 +63,7 @@ For every person who appears on a `photo:` or `cast:` card in today's episodes A
   - Do not render any episode that needs it today (the renderer refuses anyway). Render the others.
   - Create a reminder in the Notion TODO LIST, unless an open one for the same file already exists:
     - `할 일`: `[사진 필요] <인물 이름> 실제 사진을 이 페이지에 올려 주세요 (<key>.jpg)`
-    - `우선순위`: `🔴 높음`, `분류`: `TikTok`, `상태`: `Not started`, `마감일`: the date the episode is planned (today, or tomorrow for look-ahead)
+    - `우선순위`: `🔴 높음`, `분류`: `TikTok`, `상태`: `Not started`, `마감일`: today for tonight's episodes (they still have to be made tonight), tomorrow for look-ahead
     - `메모`: which episodes need it; that it goes on the EN and ES photo cards; that Claude may not download real people's photos from the web, so the user must add one; how: open this page in Notion and add the photo as an image (under 5 MB, a real photograph of the person).
     - Page body: one short paragraph saying the same thing, so it is clear where to put the photo.
   - Put the missing photos at the very top of the final push notification and message, e.g. `[사진 필요] 유관순 사진을 노션 할 일에 올려 주세요 (yu.jpg)`.
@@ -109,11 +109,11 @@ cd /home/claude/work
 git clone --depth 1 https://github.com/mingyoojo-web/muse-reels site
 python3 engine/tools/publish_site.py site engine/pubkey.pem items.json --keep-days 5
 cd site && git checkout -q --orphan fresh && git add -A \
-  && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Reels $(TZ=America/Los_Angeles date +%F)" \
+  && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Reels for $(TZ=America/Los_Angeles date -d tomorrow +%F)" \
   && git branch -D main && git branch -m main && git push -f origin main
 ```
 
-`items.json` is a list of `{"date","series","arc","ep","lang","title","caption","hashtags","video"}` with `date` = today's LA date, series `True Story Korea` (EN) or `Historia real Corea` (ES), `arc` = the module's `arc` (or the episode's `site_arc`), `title` = the cover line, `video` = the final file from step 5. `publish_site.py` copies these files as they are (no second encode). If the force push is refused, push a normal commit instead. Then check `https://mingyoojo-web.github.io/muse-reels/index.json` with WebFetch after a minute: `updated` should be today.
+`items.json` is a list of `{"date","series","arc","ep","lang","title","caption","hashtags","video"}` with `date` = the post date (tomorrow's LA date), series `True Story Korea` (EN) or `Historia real Corea` (ES), `arc` = the module's `arc` (or the episode's `site_arc`), `title` = the cover line, `video` = the final file from step 5. `publish_site.py` copies these files as they are (no second encode). If the force push is refused, push a normal commit instead. Then check `https://mingyoojo-web.github.io/muse-reels/index.json` with WebFetch after a minute: `updated` should be from the last few minutes.
 
 ## 8. Save state
 
