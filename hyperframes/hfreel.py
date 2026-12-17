@@ -37,7 +37,7 @@ WEAK = dict(en={'the', 'a', 'an', 'of', 'to', 'and', 'with', 'his', 'is', 'are',
             es={'el', 'la', 'los', 'las', 'de', 'del', 'a', 'al', 'y', 'con', 'su', 'en', 'que', 'un', 'una', 'lo', 'le', 'se', 'es',
                 'por', 'para', 'él', 'mismo', 'sus', 'ante'})
 MOVE_CYCLE = ['push', 'punch', 'panR', 'pull', 'panL', 'tilt', 'up']
-C.MOVES.update(close=('{scale:1.78}', '{scale:1.62,ease:"power2.out"}'), close2=('{scale:1.6}', '{scale:1.48,ease:"none"}'))
+C.MOVES.update(close=('{scale:1.78}', '{scale:1.62,ease:"power2.out"}'), hookc=('{scale:1.38}', '{scale:1.3,ease:"power2.out"}'), close2=('{scale:1.6}', '{scale:1.48,ease:"none"}'))
 
 
 class Ctx:
@@ -242,6 +242,8 @@ class Episode:
             # camera
             if var == 1:
                 move, org = 'close', r['focus'][0]
+                if ln['hook']:      # keep the head under the two-line hook text
+                    move, org = 'hookc', '50% 12%'
             elif var == 2:
                 move, org = ('close2', r['focus'][1]) if len(r['focus']) > 1 else ('panL' if prev_move != 'panL' else 'panR', '50% 45%')
             else:

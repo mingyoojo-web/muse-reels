@@ -10,7 +10,7 @@ HTML + GSAP with headless Chrome and FFmpeg. Narration is our Kokoro voice (`../
   From Python: `hfreel.Episode('hf_sado', 'en', 4).render()` renders an already built project (about 6-7 min each here).
 - `shots.py`: the shot library (tags below). `hfcore.py`: shared look (registry light leak and flash, paper grain, tags).
 - `joseon.py`: Joseon figures and backgrounds. `modern.py`: 1909-1910 figures (faceless: real people of that era have photos).
-- `hf_ahn.py`, `hf_sado.py`: episode modules (EN and ES dicts). New arcs get `hf_<slug>.py` in the same shape.
+- `hf_ahn.py`, `hf_sado.py`, `hf_danjong.py`: episode modules (EN and ES dicts). New arcs get `hf_<slug>.py` in the same shape.
 - `scaffold/`, `paper.jpg`, `svgparts.py`: project files, paper texture, the rice chest and roof drawings.
 - Older trials: `build.py`/`ep_sado2.py` (EP 2 first version), `build3.py`/`ep_sado3.py` (EP 3).
 
@@ -68,17 +68,26 @@ stamp + light leak; put it on the first shot of the recap line), `!sepia`, `!clo
 | `cast` | key \| tag \| key \| tag | two people side by side (photo keys, or king, prince, lady, boy) |
 | `year` | big text \| small text | year or number slam |
 | `stamp` | text | red stamp on paper |
-| `route` | place A \| place B | line drawn between two places |
+| `route` | place A \| place B \| `north` or `south` | line drawn between two places (north/south: A to B in that direction, above the captions) |
 | `movie` | TITLE \| sub \| also | film card (text only, never posters) |
 | `court` | stand, speak, sentence \| tag | 1910 Japanese courtroom, three judges, the accused from behind |
 | `prison` | write, empty \| tag | cell with bars, the prisoner writing with a brush |
 | `visitors` | tag | guards bringing paper and brushes through the bars |
 | `handprint` | | brush strokes and Ahn Jung-geun's palm print (short ring finger) |
-| `doc` | title \| list (15 numbered rows) or Hanja title for a manuscript | typed document or manuscript |
+| `doc` | title \| list (15 numbered rows), list10 (10 rows) or Hanja title for a manuscript | typed document or manuscript |
 | `robe` | sew, give \| tag | mother sewing white clothes / the folded clothes on a tray |
 | `gallows` | | rope and trapdoor (no body shown) |
 | `banquet` | | officials in suits raising glasses |
 | `dig` | | shovel at night, an empty pit |
+| `who` | key \| pose \| mood \| tag \| backdrop | one person from `CH` in shots.py (boyking, jeongjo, uncle, minister, servant, maid, nain, eunuch); backdrops: throne, room, gate, hall, dark, warm |
+| `duo` | key1 \| key2 \| tag1 \| tag2 \| backdrop \| `letter` | two people facing each other; `letter`: key1 hands key2 a letter |
+| `split` | | Prince Sado cut in two, calm and angry |
+| `burn` | | a pile of silk robes on fire |
+| `tomb` | label \| `lone` | royal grave mound, King Jeongjo kneeling (`lone`: nobody) |
+| `fortress` | label | Suwon Hwaseong wall and gate |
+| `march` | label | royal procession with banners and a palanquin |
+| `bed` | `lady` or `king` | a deathbed (lady: with a newborn; king: with a boy mourning) |
+| `mace` | | a servant raises an iron mace behind the reading minister |
 
 Missing a picture for a new story? Add a function to `shots.py` with `@tag('name')` that returns `R(html, css, js, focus=[...])`;
 keep text inside x 120-888 and y 288-1248, captions use y 1050-1240, and use `c.uid` in every id.

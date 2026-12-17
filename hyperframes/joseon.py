@@ -7,6 +7,7 @@ ROBES = dict(
     king=('#a3141c', '#7a0d14'), prince=('#22346e', '#17244e'), teen=('#22346e', '#17244e'),
     red=('#8e1b1b', '#6a1212'), blue=('#1f3f7a', '#15305e'), green=('#2e5b3a', '#204229'),
     white=('#ece6d8', '#c9c1b0'), lady=('#3f7a4c', '#2c5a37'),
+    uncle=('#4a2f66', '#2f1c45'), servant=('#3a3a42', '#24242a'),
 )
 
 

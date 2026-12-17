@@ -485,6 +485,9 @@ def _panel(c, k, key, x, top, w):
                   lady=dict(role='lady', hat='lady'), boy=dict(role='green', hat='child'))
     if key in joseon:
         return fig(u, x, top, w, **joseon[key])
+    if key in CH:
+        k = CH[key].get('k', 1.0)
+        return chfig(u, int(x + w * (1 - k) / 2), int(top + w * 1.6 * (1 - k)), int(w * k), key)
     return (f'<div class="cph" id="{u}" style="left:{x}px;top:{top}px;width:{w}px;height:{int(w * 1.25)}px">'
             f'<div class="phi" style="background-image:url({c.photo(key)})"></div></div>')
 
@@ -529,8 +532,22 @@ def s_stamp(c, a):
 
 @tag('route')
 def s_route(c, a):
-    p1, p2 = ((a + ['', ''])[:2])
+    p1, p2, way = ((a + ['', '', ''])[:3])
     u = c.uid
+    if way == 'south':   # from the top (p1) down to p2
+        h = (bg('paper') + f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><path id="{u}-ln" d="M420 560 Q760 700 600 960" fill="none" stroke="#b3261e" stroke-width="12" stroke-dasharray="560" stroke-dashoffset="560" stroke-linecap="round"/>'
+             '<circle cx="420" cy="560" r="22" fill="#1a1210"/><circle cx="600" cy="960" r="22" fill="#1a1210"/></svg>'
+             f'<div class="rl" style="left:150px;top:460px">{esc(p1)}</div><div class="rl" style="left:250px;top:940px">{esc(p2)}</div>')
+        css = '.rl{position:absolute;font:800 60px/1 Inter,sans-serif;color:#1a1210;letter-spacing:.06em}'
+        js = f'tl.fromTo("#{u}-ln",{{strokeDashoffset:560}},{{strokeDashoffset:0,duration:{min(1.6, c.d - .2):.3f},ease:"power2.inOut"}},{c.t0 + .1:.3f});\n'
+        return R(h, css=css, js=js, focus=('50% 42%',), bgc='#c9b088')
+    if way == 'north':   # from the bottom (p1) up to p2, all above the captions
+        h = (bg('paper') + f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><path id="{u}-ln" d="M640 960 Q300 820 420 560" fill="none" stroke="#b3261e" stroke-width="12" stroke-dasharray="560" stroke-dashoffset="560" stroke-linecap="round"/>'
+             '<circle cx="640" cy="960" r="22" fill="#1a1210"/><circle cx="420" cy="560" r="22" fill="#1a1210"/></svg>'
+             f'<div class="rl" style="left:680px;top:900px">{esc(p1)}</div><div class="rl" style="left:200px;top:450px">{esc(p2)}</div>')
+        css = '.rl{position:absolute;font:800 60px/1 Inter,sans-serif;color:#1a1210;letter-spacing:.04em}'
+        js = f'tl.fromTo("#{u}-ln",{{strokeDashoffset:560}},{{strokeDashoffset:0,duration:{min(1.6, c.d - .2):.3f},ease:"power2.inOut"}},{c.t0 + .1:.3f});\n'
+        return R(h, css=css, js=js, focus=('50% 42%',), bgc='#c9b088')
     h = (bg('paper') + f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><path id="{u}-ln" d="M260 1300 Q540 700 820 560" fill="none" stroke="#b3261e" stroke-width="12" stroke-dasharray="1100" stroke-dashoffset="1100" stroke-linecap="round"/>'
          f'<circle cx="260" cy="1300" r="22" fill="#1a1210"/><circle cx="820" cy="560" r="22" fill="#1a1210"/></svg>'
          f'<div class="rl" style="left:120px;top:1340px">{esc(p1)}</div><div class="rl" style="left:560px;top:430px">{esc(p2)}</div>')
@@ -545,13 +562,13 @@ def s_movie(c, a):
     u = c.uid
     holes = ''.join(f'<i style="top:{y}px"></i>' for y in range(0, 1920, 90))
     h = (bg('ink') + f'<div class="fs l">{holes}</div><div class="fs r">{holes}</div>'
-         + f'<div class="mw" id="{u}-w">{esc(c.words.get("watch", "WATCH"))}</div><div class="mt" id="{u}-t">{esc(title)}</div>'
+         + f'<div class="mw" id="{u}-w">{esc(c.words.get("watch", "WATCH"))}</div><div class="mt" id="{u}-t" style="font-size:{190 if len(title) < 8 else 1500 // len(title)}px">{esc(title)}</div>'
          + f'<div class="ms" id="{u}-s">{esc(sub)}</div><div class="ma" id="{u}-a">{esc(also)}</div>')
     css = ('.fs{position:absolute;top:0;width:70px;height:1920px;background:#050506}.fs.l{left:0}.fs.r{right:0}'
            '.fs i{position:absolute;left:18px;width:34px;height:50px;border-radius:6px;background:#2a2a30}'
            '.mw,.mt,.ms,.ma{position:absolute;left:120px;right:192px;text-align:center}'
            '.mw{top:440px;font:800 40px/1 Inter,sans-serif;color:#ffd400;letter-spacing:.14em}'
-           '.mt{top:520px;font:400 190px/1 Oswald,sans-serif;color:#fff}'
+           '.mt{top:520px;white-space:nowrap;font:400 190px/1.1 Oswald,sans-serif;color:#fff}'
            '.ms{top:740px;font:800 52px/1.1 Inter,sans-serif;color:#fff}'
            '.ma{top:860px;font:700 38px/1.2 Inter,sans-serif;color:#c9c9d0}')
     js = blur_in(f'#{u}-w', c.t0 + .05) + slam(f'#{u}-t', c.t0 + .2) + blur_in(f'#{u}-s', c.t0 + .55) + blur_in(f'#{u}-a', c.t0 + .8)
@@ -662,7 +679,7 @@ def s_doc(c, a):
             js += f'tl.fromTo("#{u}-v{k}",{{scaleY:0}},{{scaleY:1,duration:.35,ease:"power1.out"}},{c.t0 + .15 + k * .3:.3f});\n'
         js += f'tl.fromTo("#{u}-br",{{y:-300,opacity:1}},{{y:0,opacity:1,duration:{0.15 + 5 * .3:.3f},ease:"none"}},{c.t0 + .15:.3f});\n'
         return R(h, css=css, js=js, focus=('62% 33%', '40% 50%'), bgc='#3a120a')
-    rows = 15 if mode == 'list' else 8
+    rows = 15 if mode == 'list' else 10 if mode == 'list10' else 8
     items = ''.join(f'<div class="dl" id="{u}-r{k}"><b>{k + 1}.</b><i style="width:{220 + (k * 137) % 300}px"></i></div>' for k in range(rows))
     h = bg('paper') + f'<div class="dp"><div class="dt" id="{u}-t">{esc(title)}</div>{items}</div>'
     css = ('.dp{position:absolute;left:170px;top:400px;width:740px;height:1300px;background:#f6f0e0;box-shadow:0 30px 60px rgba(0,0,0,.4);padding:50px 60px;font:700 30px/1 "Courier New",monospace;color:#2a2420}'
@@ -753,3 +770,226 @@ def s_dig(c, a):
         if k % 3 == 0:
             c.sfx.append((c.t0 + .35 + (k % 4) * .1, 'crackle', 0.3))
     return R(h, css=css, js=js, focus=('50% 70%',), bgc='#060a1c')
+
+
+# ---- more Joseon people and places (Prince Sado EP 4-5, King Danjong) ---------------------------------
+CH = dict(
+    boyking=dict(role='king', hat='ikseon', k=.72), jeongjo=dict(role='king', hat='ikseon'),
+    uncle=dict(role='uncle', hat='gat', beard=True), minister=dict(role='red', hat='samo', beard=True, white=True),
+    servant=dict(role='servant', hat='gat'), maid=dict(role='lady', hat='lady'), nain=dict(role='lady', hat='child'), eunuch=dict(role='green', hat='samo'),
+    oldking=dict(role='king', hat='ikseon', beard=True), prince2=dict(role='prince', hat='ikseon'),
+)
+
+
+def chfig(uid, x, y, w, key, extra='', **kw):
+    d = {k: v for k, v in CH[key].items() if k not in ('k', 'white')}
+    d.update(kw)
+    s = fig(uid, x, y, w, extra, **d)
+    return s.replace('#141010', '#d9d4ca') if CH[key].get('white') else s
+
+
+def backdrop(name):
+    """hall, dark, night, warm ... or throne (screen and a red royal seat), room (paper doors, lamp light), gate (night, a house door)."""
+    if name == 'throne':
+        return (screen_bg(.2) + '<div style="position:absolute;left:250px;top:700px;width:580px;height:760px;background:#7a1612;border:16px solid #c9a227;border-radius:40px 40px 0 0"></div>'
+                '<div style="position:absolute;left:190px;top:1400px;width:700px;height:120px;background:#5a0f0c;border-top:14px solid #c9a227"></div>')
+    if name == 'room':
+        return (bg('lamp') + ''.join(f'<div style="position:absolute;left:{x}px;top:420px;width:340px;opacity:.75">{J.paper_door(340, 900, True)}</div>' for x in (-20, 370, 760))
+                + '<div style="position:absolute;left:0;top:1320px;width:1080px;height:600px;background:linear-gradient(#6a4224,#1a0c04)"></div>')
+    if name == 'gate':
+        return (bg('night') + '<div style="position:absolute;left:760px;top:330px;width:170px;height:170px;border-radius:50%;background:#e8eef8;box-shadow:0 0 70px #9fb8e0"></div>'
+                '<div style="position:absolute;left:170px;top:700px;width:740px;height:760px;background:#3a2614"></div>'
+                f'<div style="position:absolute;left:300px;top:780px;width:480px">{J.paper_door(480, 680, True)}</div>'
+                f'<div style="position:absolute;left:-60px;top:520px;width:1200px">{ROOF.format(cls="gt-roof", fill="#0a0d18")}</div>'
+                '<div style="position:absolute;left:0;top:1440px;width:1080px;height:500px;background:#0a0d18"></div>')
+    return bg(name or 'dark')
+
+
+@tag('who')
+def s_who(c, a):
+    """who:key|pose|mood|tag|backdrop - one person from CH."""
+    key, pose, mood, tagarg, bd = ((a + [''] * 5)[:5])
+    pose, mood = pose or 'stand', mood or 'calm'
+    w = int(460 * CH[key].get('k', 1.0))
+    u = c.uid
+    hgt = w * 610 / 380
+    top = int(1300 - .62 * hgt) if pose == 'kneel' else int(790 - .2 * hgt + (120 if w < 400 else 0))
+    h = backdrop(bd) + chfig(f'{u}-w', 540 - w // 2, top, w, key, pose=pose, mood=mood)
+    js = f'tl.fromTo("#{u}-w",{{y:40}},{{y:0,duration:.5,ease:"power3.out"}},{c.t0:.3f});\n'
+    if pose in ('shout', 'point'):
+        js += arm_wobble(f'#{u}-w-svg-arm', c.t0 + .1, 5, 8)
+    th, tj = nametag(c, 0, tagarg, x=120, top=440)
+    fy = (top + (.55 if pose == 'kneel' else .22) * hgt) / 19.2
+    css = '.gt-roof{width:1200px}'
+    return R(h + th, css=css, js=js + tj, focus=(f'50% {fy:.0f}%',), bgc='#140a08')
+
+
+@tag('duo')
+def s_duo(c, a):
+    """duo:key1|key2|tag1|tag2|backdrop|mode - two people facing each other. mode letter: key1 hands key2 a letter."""
+    k1, k2, t1, t2, bd, mode = ((a + [''] * 6)[:6])
+    u = c.uid
+    w1, w2 = int(430 * CH[k1].get('k', 1.0)), int(430 * CH[k2].get('k', 1.0))
+    y1, y2 = int(740 + (430 - w1) * 1.6), int(740 + (430 - w2) * 1.6)
+    h = backdrop(bd) + chfig(f'{u}-a', 60 + (430 - w1) // 2, y1, w1, k1, look=1) + chfig(f'{u}-b', 590 + (430 - w2) // 2, y2, w2, k2, look=-1)
+    js = f'tl.fromTo("#{u}-a",{{x:-160}},{{x:0,duration:.5,ease:"power3.out"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-b",{{x:160}},{{x:0,duration:.5,ease:"power3.out"}},{c.t0 + .1:.3f});\n'
+    if mode == 'letter':
+        h += (f'<div id="{u}-lt" style="position:absolute;left:350px;top:930px;width:190px;height:120px;background:#f3e6c6;border:4px solid #8a6a48;box-shadow:0 12px 24px rgba(0,0,0,.5)">'
+              '<div style="position:absolute;left:80px;top:0;width:26px;height:112px;background:#c0201a"></div></div>')
+        js += f'tl.fromTo("#{u}-lt",{{x:-60,rotation:-10}},{{x:130,rotation:4,duration:{min(1.2, c.d * .7):.3f},ease:"power2.inOut"}},{c.t0 + .25:.3f});\n'
+        c.sfx.append((c.t0 + .3, 'whoosh'))
+    h1, j1 = nametag(c, 0, t1, x=120, top=430, at=c.t0 + .25)
+    h2, j2 = nametag(c, 1, t2, right=0, top=560, at=c.t0 + .6)
+    foc = ('50% 51%',) if mode == 'letter' else ('26% 47%', '74% 47%')
+    return R(h + h1 + h2, css='.gt-roof{width:1200px}', js=js + j1 + j2, focus=foc, bgc='#140a08')
+
+
+@tag('burn')
+def s_burn(c, a):
+    """A pile of silk robes on fire."""
+    u = c.uid
+    robes = ''.join(f'<path d="M{330 + k * 70} {800 - k * 46} l150 -30 l150 30 l70 130 l-60 30 l-40 -60 l0 130 l-240 0 l0 -130 l-40 60 l-60 -30 z" fill="{col}" stroke="#0008" stroke-width="6" transform="rotate({-12 + k * 11} 520 850)"/>'
+                    for k, col in enumerate(('#22346e', '#8e1b1b', '#ece6d8', '#2f5f8a')))
+    fl = ''
+    js = ''
+    for k in range(9):
+        x, s = 230 + k * 72, .8 + (k * 37 % 50) / 60
+        fl += (f'<svg id="{u}-f{k}" viewBox="0 0 100 200" style="position:absolute;left:{x - 40}px;top:{int(1235 - 230 * s)}px;width:{int(115 * s)}px;transform-origin:50% 100%">'
+               '<path d="M50 0 Q92 80 88 140 Q84 198 50 198 Q16 198 12 140 Q10 90 34 66 Q40 92 50 0 Z" fill="#ff7a1a"/><path d="M50 70 Q74 120 70 160 Q66 196 50 196 Q34 196 30 160 Q30 124 50 70 Z" fill="#ffe08a"/></svg>')
+        js += f'tl.fromTo("#{u}-f{k}",{{scaleY:.75,skewX:{-6 + k % 3 * 4}}},{{scaleY:1.2,skewX:{6 - k % 3 * 4},duration:{.22 + (k % 4) * .05:.2f},yoyo:true,repeat:{max(1, int(c.d / .24))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    h = (bg('night', 'filter:brightness(.6)') + f'<div id="{u}-gl" style="position:absolute;left:40px;top:560px;width:1000px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,150,40,.75),rgba(255,90,0,0) 68%)"></div>'
+         '<div style="position:absolute;left:0;top:1230px;width:1080px;height:700px;background:linear-gradient(#3a1a0a,#0a0402)"></div>'
+         f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0">{robes}</svg>{fl}')
+    js += f'tl.fromTo("#{u}-gl",{{scale:.92}},{{scale:1.08,duration:.3,yoyo:true,repeat:{max(1, int(c.d / .3))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    c.sfx += [(c.t0 + .05, 'crackle', 1.2), (c.t0 + .9, 'crackle', 1.0)]
+    return R(h, js=js, focus=('50% 55%',), bgc='#1a0a04')
+
+
+@tag('split')
+def s_split(c, a):
+    """The same prince cut in two: calm on the left, angry on the right."""
+    u = c.uid
+    f1 = fig(f'{u}-a', 290, 600, 500, role='prince', hat='ikseon', mood='calm')
+    f2 = fig(f'{u}-b', 290, 600, 500, role='prince', hat='ikseon', mood='angry', extra='filter:saturate(.6) brightness(.75) hue-rotate(120deg)')
+    h = (f'<div style="position:absolute;inset:0;clip-path:inset(0 50% 0 0)">{bg("warm")}<div id="{u}-ha" style="position:absolute;inset:0">{f1}</div></div>'
+         f'<div style="position:absolute;inset:0;clip-path:inset(0 0 0 50%)">{bg("blood")}<div id="{u}-hb" style="position:absolute;inset:0">{f2}</div></div>'
+         f'<div id="{u}-ln" style="position:absolute;left:534px;top:0;width:12px;height:1920px;background:#fff;box-shadow:0 0 40px #fff"></div>')
+    t = hit_time(c, .3)
+    js = f'tl.fromTo("#{u}-ha",{{y:0}},{{y:-46,duration:.25,ease:"power4.out"}},{t:.3f});\n'
+    js += f'tl.fromTo("#{u}-hb",{{y:0}},{{y:46,duration:.25,ease:"power4.out"}},{t:.3f});\n'
+    js += f'tl.fromTo("#{u}-ln",{{scaleY:0,transformOrigin:"50% 0%"}},{{scaleY:1,duration:.16,ease:"power4.in"}},{t - .16:.3f});\n'
+    c.sfx += [(t, 'impact'), (t, 'crackle', .8)]
+    return R(h, js=js, focus=('50% 41%',), fx=[('flash', t, .6)], bgc='#5a0806')
+
+
+def mound(uid, x, y, w, white=False):
+    return (f'<svg id="{uid}" viewBox="0 0 600 340" style="position:absolute;left:{x}px;top:{y}px;width:{w}px"><path d="M40 300 Q70 40 300 30 Q530 40 560 300 Z" fill="#4f7d3c"/>'
+            '<path d="M300 30 Q530 40 560 300 L400 300 Q420 120 300 30 Z" fill="#3c632e"/>'
+            '<rect x="30" y="290" width="540" height="34" rx="6" fill="#b9b2a3"/><rect x="230" y="270" width="140" height="48" fill="#d8d2c4" stroke="#8f897b" stroke-width="5"/></svg>')
+
+
+@tag('tomb')
+def s_tomb(c, a):
+    """A royal grave mound; tag 0 = label, figures bow in front. tomb:label|lone (no people)."""
+    label, mode = ((a + ['', ''])[:2])
+    u = c.uid
+    h = (bg('dawn') + '<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><path d="M-60 900 Q200 620 480 820 Q760 560 1140 880 L1140 1300 L-60 1300 Z" fill="#6f8f9a"/></svg>'
+         '<div style="position:absolute;left:0;top:1080px;width:1080px;height:860px;background:linear-gradient(#7fa05a,#2f4a22)"></div>' + mound(f'{u}-m', 190, 720, 700))
+    js = f'tl.fromTo("#{u}-m",{{y:40}},{{y:0,duration:.6,ease:"power2.out"}},{c.t0:.3f});\n'
+    if mode != 'lone':
+        h += chfig(f'{u}-k', 370, 1060, 340, 'jeongjo', pose='kneel', mood='sad')
+    if label:
+        h += pill_html(f'{u}-lb', label, 540)
+        js += pop(f'#{u}-lb', c.t0 + .3)
+        c.sfx.append((c.t0 + .3, 'clack'))
+    return R(h, js=js, focus=('50% 46%',), bgc='#8fb0d0')
+
+
+@tag('fortress')
+def s_fortress(c, a):
+    """Suwon Hwaseong: a long stone wall with a two-storey gate. fortress:label"""
+    label = (a + [''])[0]
+    u = c.uid
+    stones = ''.join(f'<rect x="{(k * 92) % 1300 - 40 + (46 if (k // 14) % 2 else 0)}" y="{960 + (k // 14) * 52}" width="86" height="46" rx="6" fill="{("#b3a78f", "#a3967d", "#beb39c")[k * 7 % 3]}"/>' for k in range(98))
+    mer = ''.join(f'<rect x="{x}" y="905" width="96" height="58" rx="6" fill="#8f836c"/>' for x in range(-30, 1120, 128))
+    gate = ('<path d="M330 1330 L330 860 L750 860 L750 1330 Z" fill="#9a8d74"/><path d="M450 1330 L450 1090 Q540 980 630 1090 L630 1330 Z" fill="#17100a"/>'
+            '<rect x="370" y="740" width="340" height="120" fill="#a5281e"/><rect x="370" y="800" width="340" height="22" fill="#2f7a6a"/>'
+            '<path d="M280 750 Q360 700 420 680 L660 680 Q720 700 800 750 Z" fill="#2c3340"/><rect x="420" y="610" width="240" height="72" fill="#a5281e"/>'
+            '<path d="M340 622 Q410 570 460 545 L620 545 Q670 570 740 622 Z" fill="#3a4252"/>')
+    flags = ''.join(f'<g id="{u}-fg{k}"><rect x="{x}" y="770" width="8" height="140" fill="#3a2412"/><path d="M{x + 8} 775 L{x + 96} 800 L{x + 8} 832 Z" fill="{col}"/></g>'
+                    for k, (x, col) in enumerate(((60, '#c0201a'), (200, '#ffd27a'), (860, '#22346e'), (980, '#c0201a'))))
+    h = (bg('dawn') + f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><path d="M-60 900 Q260 640 560 820 Q820 660 1140 900 L1140 1300 L-60 1300 Z" fill="#7f9a8a"/>'
+         f'<g id="{u}-w">{stones}{mer}{flags}</g><g id="{u}-g">{gate}</g><rect x="-40" y="1324" width="1160" height="640" fill="#5d7a3e"/></svg>')
+    js = f'tl.fromTo("#{u}-w",{{y:420}},{{y:0,duration:.7,ease:"power3.out"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-g",{{y:620}},{{y:0,duration:.8,ease:"back.out(1.2)"}},{c.t0 + .2:.3f});\n'
+    c.sfx += [(c.t0 + .7, 'thump'), (c.t0 + .2, 'whoosh')]
+    if label:
+        h += pill_html(f'{u}-lb', label, 440)
+        js += pop(f'#{u}-lb', c.t0 + .6)
+    return R(h, js=js, focus=('50% 40%', '50% 60%'), bgc='#8fb0d0')
+
+
+@tag('march')
+def s_march(c, a):
+    """A royal procession with coloured banners and a palanquin. march:label"""
+    label = (a + [''])[0]
+    u = c.uid
+    flags = ''.join(f'<div style="position:absolute;left:{40 + k * 170}px;top:{620 + (k % 2) * 50}px;width:96px;height:250px;background:{("#c0201a", "#22346e", "#ffd27a", "#2e5b3a")[k % 4]};border:6px solid #f3ead2"></div>'
+                    f'<div style="position:absolute;left:{30 + k * 170}px;top:{600 + (k % 2) * 50}px;width:10px;height:560px;background:#3a2412"></div>' for k in range(10))
+    men = ''.join(fig(f'{u}-m{k}', 10 + k * 175, 930 + (k % 2) * 40, 230, role=('red', 'blue', 'green')[k % 3], hat='gat') for k in range(10) if k not in (4, 5))
+    pal = ('<svg viewBox="0 0 400 420" style="position:absolute;left:690px;top:810px;width:370px"><path d="M10 110 Q200 -20 390 110 Z" fill="#1c1410"/><circle cx="200" cy="34" r="16" fill="#ffd27a"/>'
+           '<rect x="50" y="110" width="300" height="200" fill="#8e1b1b" stroke="#c9a227" stroke-width="10"/><rect x="120" y="140" width="160" height="150" fill="#f6dc9a"/>'
+           '<rect x="-20" y="310" width="440" height="20" fill="#c9a227"/></svg>')
+    h = (bg('dawn') + '<div style="position:absolute;left:0;top:1180px;width:1080px;height:760px;background:linear-gradient(#b79a68,#4a3418)"></div>'
+         f'<div id="{u}-pr" style="position:absolute;left:0;top:0;width:1800px;height:1920px">{flags}{pal}{men}</div>')
+    js = f'tl.fromTo("#{u}-pr",{{x:0}},{{x:-520,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    n = max(1, int(c.d / .3))
+    for k in range(10):
+        if k not in (4, 5):
+            js += f'tl.fromTo("#{u}-m{k}",{{y:0}},{{y:-12,duration:.3,yoyo:true,repeat:{n},ease:"sine.inOut"}},{c.t0 + (k % 2) * .1:.3f});\n'
+    for k in range(int(c.d / .6)):
+        c.sfx.append((c.t0 + .1 + k * .6, 'thump'))
+    if label:
+        h += pill_html(f'{u}-lb', label, 440)
+        js += pop(f'#{u}-lb', c.t0 + .3)
+    return R(h, js=js, focus=('50% 55%',), bgc='#8fb0d0')
+
+
+@tag('bed')
+def s_bed(c, a):
+    """A deathbed: bed:lady (a queen, a newborn beside her) or bed:king, with a boy mourning."""
+    who = (a + [''])[0] or 'king'
+    u = c.uid
+    hair = '<ellipse cx="250" cy="250" rx="72" ry="62" fill="#141010"/>' if who == 'lady' else '<ellipse cx="236" cy="236" rx="52" ry="50" fill="#141010"/>'
+    beard = '' if who == 'lady' else '<path d="M286 296 Q300 350 250 330 Z" fill="#141010"/>'
+    baby = ('<ellipse cx="520" cy="236" rx="70" ry="40" fill="#f3ecdc"/><circle cx="470" cy="226" r="28" fill="#f0cfae"/>' if who == 'lady' else '')
+    s = (f'<svg viewBox="0 0 900 520" style="position:absolute;left:90px;top:540px;width:900px"><rect x="60" y="300" width="800" height="90" rx="20" fill="#7a1612"/>'
+         f'<rect x="130" y="262" width="220" height="56" rx="26" fill="#efe6cf"/>{hair}<circle cx="262" cy="262" r="46" fill="#e7d3bd"/>'
+         f'<path d="M240 262 h14 M272 262 h14" stroke="#1c1410" stroke-width="4"/>{beard}<path d="M300 320 Q340 220 560 236 Q800 240 850 320 L850 380 L300 380 Z" fill="{"#e9e2d4" if who == "lady" else "#22346e"}"/>'
+         f'<path d="M330 300 Q560 250 830 310" stroke="#c9a227" stroke-width="10" fill="none"/>{baby}</svg>')
+    h = backdrop('room') + '<div style="position:absolute;inset:0;background:rgba(8,10,30,.5)"></div>' + s
+    js = ''
+    if who == 'king':
+        h += chfig(f'{u}-b', 640, 590, 280, 'prince2', pose='kneel', mood='sad')
+        js += f'tl.fromTo("#{u}-b",{{x:0}},{{x:5,duration:.07,yoyo:true,repeat:11,ease:"none"}},{c.t0 + .2:.3f});\n'
+    h += f'<div id="{u}-cd" style="position:absolute;left:130px;top:500px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff3c0,rgba(255,180,60,0) 70%)"></div>'
+    js += f'tl.fromTo("#{u}-cd",{{opacity:1,scale:1.4}},{{opacity:0,scale:.4,duration:{c.d * .8:.3f},ease:"power2.in"}},{c.t0:.3f});\n'
+    return R(h, js=js, focus=('38% 42%',), bgc='#14100c')
+
+
+@tag('mace')
+def s_mace(c, a):
+    """The old minister bends over the letter; behind the prince a servant slowly lifts an iron mace."""
+    u = c.uid
+    h = (backdrop('gate') + chfig(f'{u}-m', 90, 900, 400, 'minister', pose='bow', look=1)
+         + '<div style="position:absolute;left:420px;top:1010px;width:130px;height:90px;background:#f3e6c6;border:4px solid #8a6a48;transform:rotate(-8deg)"></div>'
+         + chfig(f'{u}-u', 660, 760, 400, 'uncle', look=-1, mood='angry')
+         + f'<div id="{u}-sg" style="position:absolute;inset:0">' + chfig(f'{u}-s', 430, 640, 380, 'servant', mood='angry', extra='transform:scaleX(-1)', pose='shout')
+         + f'<div id="{u}-mc" style="position:absolute;left:452px;top:400px;width:30px;height:330px;transform-origin:50% 100%">'
+         '<div style="position:absolute;left:4px;top:60px;width:22px;height:270px;background:#4a3018;border-radius:8px"></div>'
+         '<div style="position:absolute;left:-38px;top:-20px;width:106px;height:120px;border-radius:40px;background:radial-gradient(circle at 35% 30%,#b8bec8,#3a3e48 70%);box-shadow:0 0 30px rgba(200,220,255,.5)"></div></div></div>')
+    js = f'tl.fromTo("#{u}-sg",{{y:260}},{{y:0,duration:{c.d * .8:.3f},ease:"power1.out"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-mc",{{rotation:50}},{{rotation:-14,duration:{c.d * .85:.3f},ease:"power2.inOut"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-s-svg-arm",{{rotation:60,svgOrigin:"205 205"}},{{rotation:0,svgOrigin:"205 205",duration:{c.d * .8:.3f},ease:"power2.out"}},{c.t0:.3f});\n'
+    return R(h, css='.gt-roof{width:1200px}', js=js, focus=('46% 30%', '28% 52%'), bgc='#060a1c')
