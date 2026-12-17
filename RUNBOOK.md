@@ -32,6 +32,9 @@ git clone --depth 1 -b engine https://github.com/mingyoojo-web/muse-reels engine
 pip install --break-system-packages -q kokoro-onnx soundfile cryptography opencv-python-headless
 ls /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc /usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc
 python3 -c "import sys; sys.path.insert(0,'engine/scripts'); import narrate; narrate.ensure_models()"   # Kokoro models from GitHub releases
+pip install --break-system-packages -q fonttools
+mkdir -p /home/claude/hf && cd /home/claude/hf && npm install --silent hyperframes@0.10.46 gsap@3.15.0
+npx --prefix /home/claude/hf hyperframes doctor | grep -E "Chrome|FFmpeg"   # both must show ✓
 ```
 
 If the fonts are missing, try `apt-get install -y fonts-noto-cjk`; if that fails, log an error and stop.
@@ -68,17 +71,32 @@ For every person who appears on a `photo:` or `cast:` card in today's episodes A
 
 ## 4. Write the episodes
 
-For a new arc, create `engine/scripts/ep_<slug>_en.py` and `ep_<slug>_es.py`. For an arc already started, add today's episodes to its existing files in `scripts/` (earlier runs commit them to this branch, see step 8). Use `scripts/ep_ahn_en.py` and `scripts/ep_ahn_es.py` as the pattern for every field (SERIES, VOICE, UI, EPISODES with title, next, lines, and `cut` only on EP 1 of an arc). Scene specs are listed in SKILL.md. Keep 9 to 11 lines per episode; EN narration 40 to 50 s, ES narration 50 to 56 s.
+Videos are made with the HyperFrames engine in `engine/hyperframes/` (since 2026-12-17; the look of Prince Sado EP 3). Read `engine/hyperframes/README.md` first: it lists the episode module format and every shot tag.
 
-## 5. Render and check
+- An arc already started has its module there: `hyperframes/hf_sado.py` (Prince Sado), `hyperframes/hf_ahn.py` (Ahn Jung-geun). Add today's episodes to its `EN` and `ES` dicts (`episodes={n: dict(...)}`).
+- A new arc gets `hyperframes/hf_<slug>.py` in the same shape (copy `hf_sado.py` for a Joseon person, `hf_ahn.py` for someone with photos). `cut=True` only on EP 1 of an arc.
+- Each line lists 1 to 3 shot tags. Pick tags that show what the line says; the engine adds close-ups and cuts on its own. From EP 2 on, put `!recap` on the first shot of the recap line. People from the photo era appear on `photo:`/`cast:` cards with their photo key (and as faceless figures in `court`, `prison`, `visitors` shots); people from before photography are drawn (`king`, `prince`, `officials`, ...). If no tag fits a line, add one to `shots.py` as the README says.
+- Keep 9 to 11 lines per episode; EN narration 40 to 50 s, ES narration 50 to 56 s.
+
+## 5. Build, check and render
 
 ```bash
-cd /home/claude/work/engine/scripts
-for n in A B C; do REELS_EPISODES=ep_<slug>_en REELS_OUT=out/en python3 render.py full $n > /tmp/en_$n.log 2>&1 & done; wait
-for n in A B C; do REELS_EPISODES=ep_<slug>_es REELS_OUT=out/es python3 render.py full $n > /tmp/es_$n.log 2>&1 & done; wait
+cd /home/claude/work/engine/hyperframes
+python3 hfreel.py hf_<slug> en <n>      # narration + HyperFrames project, about 1-2 min; prints total length and shot count
+python3 hfreel.py hf_<slug> es <n>
 ```
 
-Check every video before publishing: duration 30 to 60 s (`ffprobe`), loudness about -14 LUFS (`ebur128`), 1080x1920 30 fps, and look at a contact sheet of one frame per cut (Read the image). For EP 1 of an arc, check that the blackout before the end card is silent. Re-render a broken episode once; if it still fails, log it and leave it out.
+Before rendering, check every project: `cd /home/claude/hf/build/hf_<slug>_<lang>_<n> && npx --prefix /home/claude/hf hyperframes lint` (0 errors), then
+`npx --prefix /home/claude/hf hyperframes snapshot --at "1,3,5,...,<total-1>"` (one still every 2 s) and Read every contact sheet it prints. Look for text over faces or cut off, empty frames, the wrong person, a figure that does not match the line. Fix the module (or `shots.py`) and build again.
+
+Render one video at a time, in the foreground (about 6-7 min each, so each command stays under the 10-minute tool limit; never in the background):
+
+```bash
+cd /home/claude/work/engine/hyperframes
+python3 -c "import hfreel; hfreel.Episode('hf_<slug>', 'en', <n>).render()"
+```
+
+The final file is `/home/claude/hf/final/<True Story Korea|Historia real Corea> <arc> Ep <n>.mp4`. Check it: duration 30 to 65 s, about -14 LUFS, 1080x1920, H.264/AAC, and pull 4 frames with ffmpeg to look at. For EP 1 of an arc, the blackout before the end card must be silent. If a HyperFrames render fails twice, render that episode with the old engine (`scripts/render.py`, see `scripts/ep_ahn_en.py` for its format) so the day still has a video, and log an error.
 
 ## 6. Captions
 
@@ -95,12 +113,12 @@ cd site && git checkout -q --orphan fresh && git add -A \
   && git branch -D main && git branch -m main && git push -f origin main
 ```
 
-`items.json` is a list of `{"date","series","arc","ep","lang","title","caption","hashtags","video"}` with `date` = today's LA date, series `True Story Korea` (EN) or `Historia real Corea` (ES), `title` = the cover line. If the force push is refused, push a normal commit instead. Then check `https://mingyoojo-web.github.io/muse-reels/index.json` with WebFetch after a minute: `updated` should be today.
+`items.json` is a list of `{"date","series","arc","ep","lang","title","caption","hashtags","video"}` with `date` = today's LA date, series `True Story Korea` (EN) or `Historia real Corea` (ES), `arc` = the module's `arc` (or the episode's `site_arc`), `title` = the cover line, `video` = the final file from step 5. `publish_site.py` copies these files as they are (no second encode). If the force push is refused, push a normal commit instead. Then check `https://mingyoojo-web.github.io/muse-reels/index.json` with WebFetch after a minute: `updated` should be today.
 
 ## 8. Save state
 
-- Commit the new or changed `scripts/ep_*.py` files to the `engine` branch (normal commit, `git push origin engine`) so tomorrow's run can continue the arc.
-- In the sheet: set `상태` to `완성` for the rendered rows of `인물 회차표`, add the EN and ES rows to `인물 게시물` (게시 설정: `AI 정보 라벨 켜기 (AI 음성 나레이션)`), update `떡밥 장부`.
+- Commit the new or changed `hyperframes/hf_*.py` files (and `shots.py` if you added tags) to the `engine` branch (normal commit, `git push origin engine`) so tomorrow's run can continue the arc.
+- In the sheet: set `상태` to `완성` for the rendered rows of `인물 회차표`, add the EN and ES rows to `인물 게시물` (게시 설정: `AI 정보 라벨 켜기 (AI 음성 나레이션). HyperFrames로 제작`), update `떡밥 장부`.
 
 ## 9. Errors
 

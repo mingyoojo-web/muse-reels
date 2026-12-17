@@ -24,8 +24,9 @@ def _hat(kind):
     if kind == 'child':
         return '<ellipse cx="150" cy="92" rx="44" ry="26" fill="#111"/>'
     if kind == 'lady':
-        return ('<ellipse cx="150" cy="80" rx="64" ry="26" fill="#1a1412"/>'
-                '<path d="M92 80 Q150 50 208 80" stroke="#3a2a20" stroke-width="5" fill="none"/>')
+        return ('<path d="M104 112 Q100 60 150 52 Q200 60 196 112 Q176 86 150 86 Q124 86 104 112 Z" fill="#141010"/>'
+                '<ellipse cx="150" cy="44" rx="84" ry="30" fill="#141010"/><ellipse cx="150" cy="40" rx="60" ry="16" fill="#2a2020"/>'
+                '<rect x="60" y="40" width="180" height="8" rx="4" fill="#c9a227"/>')
     return ''
 
 
@@ -58,6 +59,8 @@ def figure(role='red', pose='stand', hat='samo', beard=False, look=0, mood='calm
         head_dy = 210
     else:
         robe = f'<path d="M98 172 L202 172 L246 592 L54 592 Z" fill="{main}"/>'
+        if role == 'lady':
+            robe = '<path d="M78 300 L222 300 L266 592 L34 592 Z" fill="#7a1f3a"/>' + f'<path d="M100 172 L200 172 L210 318 L90 318 Z" fill="{main}"/>'
         sleeves = (f'<path d="M100 180 L58 300 L52 420 L104 424 L118 300 Z" fill="{dark}"/>'
                    f'<path d="M200 180 L242 300 L248 420 L196 424 L182 300 Z" fill="{dark}"/>')
         head_dy = 0
@@ -84,7 +87,7 @@ def figure(role='red', pose='stand', hat='samo', beard=False, look=0, mood='calm
         head = _face(beard, look, mood=mood) + _hat(hat)
     if pose == 'bow':
         # lower robe stays, upper body (robe top, sleeves, head) bends forward from the hips
-        parts[-1] = f'<path d="M84 320 L216 320 L246 592 L54 592 Z" fill="{main}"/>'
+        parts[-1] = f'<path d="M84 320 L216 320 L246 592 L54 592 Z" fill="{"#7a1f3a" if role == "lady" else main}"/>'
         top = f'<path d="M98 172 L202 172 L218 330 L82 330 Z" fill="{main}"/>'
         sgn = 1 if look >= 0 else -1
         parts.append(f'<g transform="rotate({30 * sgn} 150 330)">' + top + ''.join(upper) + head + '</g>')

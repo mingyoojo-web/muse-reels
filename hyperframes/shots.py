@@ -1,0 +1,755 @@
+"""Shot library for hfreel.py.
+
+A line lists shot tags like 'king:shout|angry' or 'photo:ahn|AHN JUNG-GEUN|1879 – 1910!leak'.
+Each tag is one shot; the engine adds close-up inserts when a line is long. Arguments are split by '|'.
+An argument with '~' is a name tag 'NAME~ROLE'; '@key' takes the tag from the episode's cast.
+Modifiers after '!': flash, leak, shake, recap (sepia + LAST TIME stamp), sepia, close.
+Every function gets a context c (uid, t0, d, var, words, cast, hit, segs, photo()) and returns a dict:
+html, css, js (scene-local times), sfx [(time, kind, *args)], focus [close-up points], fx [(kind, time, ...)].
+"""
+from hfcore import *
+from svgparts import CHEST, ROOF
+
+TAGS = {}
+
+
+def tag(name):
+    def deco(fn):
+        TAGS[name] = fn
+        return fn
+    return deco
+
+
+def R(html, css='', js='', sfx=None, focus=('50% 45%',), fx=None, bgc='#000'):
+    return dict(html=html, css=css, js=js, sfx=sfx or [], focus=list(focus), fx=fx or [], bg=bgc)
+
+
+def tg(c, arg):
+    if not arg:
+        return None
+    if arg.startswith('@'):
+        return c.cast.get(arg[1:])
+    if '~' in arg:
+        n, r = arg.split('~', 1)
+        return (n, r)
+    return None
+
+
+def nametag(c, k, arg, x=None, top=0, right=None, at=None):
+    """Name tag NAME~ROLE; x from the left, or right= distance from the right edge of the safe zone."""
+    t = tg(c, arg)
+    if not t or c.var > 0:   # close-up inserts would crop or enlarge the tag
+        return '', ''
+    pos = f'left:{x}px' if right is None else f'right:{192 + right}px'
+    uid = f'{c.uid}-tg{k}'
+    h = (f'<div class="tag" id="{uid}" style="{pos};top:{top}px;max-width:620px;white-space:normal"><span class="tg-name">{esc(t[0])}</span>'
+         + (f'<span class="tg-role">{esc(t[1])}</span>' if t[1] else '') + '</div>')
+    js = pop(f'#{uid}', at if at is not None else c.t0 + 0.25)
+    c.sfx.append((at if at is not None else c.t0 + 0.25, 'clack'))
+    return h, js
+
+
+def arm_wobble(sel, t, n=5, a=10, dur=.12, origin='205 205'):
+    return f'tl.fromTo("{sel}",{{rotation:{-a},svgOrigin:"{origin}"}},{{rotation:{a},svgOrigin:"{origin}",duration:{dur},yoyo:true,repeat:{n},ease:"sine.inOut"}},{t:.3f});\n'
+
+
+def hit_time(c, frac=0.45):
+    return c.hit if c.hit is not None else c.t0 + min(c.d * frac, 1.2)
+
+
+def chest_svg(uid, state='closed'):
+    s = CHEST.format(cls='chs', id=uid)
+    if state in ('open', 'enter'):
+        s = s.replace(f'<g id="{uid}-lid">', f'<g id="{uid}-lid" transform="rotate(-105 30 121)">')
+        s = s.replace(f'<g id="{uid}-lock">', f'<g id="{uid}-lock" opacity="0">').replace(f'<g id="{uid}-nails" ', f'<g id="{uid}-nails" opacity="0" ')
+    if state == 'lock':
+        s = s.replace(f'<g id="{uid}-nails" ', f'<g id="{uid}-nails" opacity="0" ')
+    if state in ('rope', 'closed', 'heat', 'days', 'dark'):
+        pass
+    if state in ('heat', 'days', 'dark', 'closed'):
+        s = s.replace('stroke-dashoffset="380"', 'stroke-dashoffset="0"')
+    return s
+
+
+CSS_COMMON = '.chs{width:100%;height:auto;display:block;overflow:visible}'
+
+
+# ---- Joseon court ---------------------------------------------------------------------------------
+@tag('king')
+def s_king(c, a):
+    pose = (a + [''])[0] or 'stand'
+    mood = (a + ['', ''])[1] or ('angry' if pose in ('shout', 'point') else 'calm')
+    u = c.uid
+    h = screen_bg(.15) + fig(f'{u}-k', 300, 600, 480, role='king', hat='ikseon', beard=True, mood=mood,
+                              pose='stand' if pose == 'baby' else pose, baby=pose == 'baby')
+    js = ''
+    if pose in ('shout', 'point'):
+        js += arm_wobble(f'#{u}-k-svg-arm', c.t0 + 0.1, 5, 9)
+    th, tj = nametag(c, 0, (a + ['', '', ''])[2], x=120, top=440)
+    return R(h + th, js=js + tj, focus=('50% 39%', '50% 55%'), bgc='#20304f')
+
+
+@tag('prince')
+def s_prince(c, a):
+    age, pose, mood = ((a + ['', '', ''])[:3])
+    age, pose, mood = age or 'adult', pose or 'stand', mood or 'calm'
+    w = dict(child=300, teen=380, adult=420)[age]
+    hgt = w * 610 / 380
+    top = (1270 - 0.55 * hgt) if pose == 'kneel' else (760 - 0.2 * hgt) if age != 'child' else (1160 - 0.2 * hgt)
+    u = c.uid
+    kind = 'dark' if mood in ('sad', 'angry') else 'warm'
+    h = (bg(kind) + '<div class="spot"></div>' +
+         fig(f'{u}-p', int(540 - w / 2), int(top), w, role='prince', hat='child' if age == 'child' else 'ikseon',
+             pose=pose, mood=mood, hol=pose == 'hol'))
+    js = ''
+    if mood == 'sad':
+        js += f'tl.fromTo("#{u}-p",{{x:0}},{{x:5,duration:.06,yoyo:true,repeat:9,ease:"none"}},{c.t0 + 0.3:.3f});\n'
+    th, tj = nametag(c, 0, (a + ['', '', '', ''])[3], x=120, top=440 if pose != 'kneel' else 820)
+    fy = (top + (0.55 if pose == 'kneel' else 0.2) * hgt) / 1920 * 100
+    css = '.spot{position:absolute;left:190px;top:600px;width:700px;height:1100px;background:radial-gradient(ellipse at 50% 60%,rgba(255,230,180,.35),rgba(255,230,180,0) 65%)}'
+    return R(h + th, css=css, js=js + tj, focus=(f'50% {fy:.0f}%',), bgc='#0c0e16')
+
+
+@tag('throne')
+def s_throne(c, a):
+    act = (a + [''])[0] or 'order'
+    u = c.uid
+    pose = 'point' if act in ('order', 'point') else ('shout' if act == 'shout' else 'stand')
+    h = (screen_bg(.1) + fig(f'{u}-k', 20, 560, 460, role='king', hat='ikseon', beard=True, mood='angry', pose=pose)
+         + fig(f'{u}-p', 560, 900, 420, role='prince', hat='ikseon', pose='kneel', mood='sad'))
+    js = arm_wobble(f'#{u}-k-svg-arm', c.t0 + 0.15, 4, 6) if pose != 'stand' else ''
+    js += f'tl.fromTo("#{u}-p",{{x:0}},{{x:4,duration:.07,yoyo:true,repeat:11,ease:"none"}},{c.t0 + 0.2:.3f});\n'
+    t1, j1 = nametag(c, 0, (a + ['', ''])[1], x=120, top=420)
+    t2, j2 = nametag(c, 1, (a + ['', '', ''])[2], right=0, top=820, at=c.t0 + 0.6)
+    return R(h + t1 + t2, js=js + j1 + j2, focus=('24% 37%', '74% 70%'), bgc='#20304f')
+
+
+@tag('officials')
+def s_officials(c, a):
+    pose, center = ((a + ['', ''])[:2])
+    pose = pose or 'bow'
+    u = c.uid
+    h = screen_bg(.3)
+    if center == 'king':
+        h += fig(f'{u}-c', 330, 620, 420, role='king', hat='ikseon', beard=True)
+    elif center == 'child':
+        h += fig(f'{u}-c', 420, 1250, 240, role='prince', hat='child')
+    elif center in ('prince', 'teen'):
+        h += fig(f'{u}-c', 340, 700, 400, role='prince', hat='ikseon')
+    looks = (1, 1, -1, -1)
+    h += officials_row(u, 1170, 300, pose='bow' if pose == 'bow' else 'point' if pose == 'point' else 'stand', looks=looks)
+    js = ''
+    for k in range(4):
+        js += f'tl.fromTo("#{u}-of{k}",{{y:-30}},{{y:0,duration:.5,ease:"power2.out"}},{c.t0 + 0.05 * k:.3f});\n'
+    th, tj = nametag(c, 0, (a + ['', '', ''])[2], x=120, top=440)
+    return R(h + th, js=js + tj, focus=('50% 40%', '20% 72%'), bgc='#20304f')
+
+
+@tag('hold')
+def s_hold(c, a):
+    u = c.uid
+    h = (bg('hall') + fig(f'{u}-p', 330, 880, 420, role='prince', hat='ikseon', pose='kneel', mood='sad')
+         + fig(f'{u}-l', 60, 960, 400, role='blue', hat='samo', pose='bow', look=1, beard=True)
+         + fig(f'{u}-r', 620, 960, 400, role='green', hat='samo', pose='bow', look=-1))
+    js = f'tl.fromTo("#{u}-l",{{x:0}},{{x:50,duration:.3,yoyo:true,repeat:5,ease:"sine.inOut"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-r",{{x:0}},{{x:-50,duration:.3,yoyo:true,repeat:5,ease:"sine.inOut"}},{c.t0 + .1:.3f});\n'
+    js += f'tl.fromTo("#{u}-p",{{x:-6}},{{x:6,duration:.08,yoyo:true,repeat:15,ease:"none"}},{c.t0:.3f});\n'
+    th, tj = nametag(c, 0, (a + [''])[0], x=120, top=600)
+    c.sfx.append((c.t0 + 0.3, 'crackle', 0.6))
+    return R(h + th, js=js + tj, focus=('50% 68%',), bgc='#3a120a')
+
+
+@tag('bleed')
+def s_bleed(c, a):
+    u = c.uid
+    drops = ''.join(f'<circle id="{u}-d{k}" cx="{480 + k * 40 - (k % 2) * 70}" cy="{1560 + (k % 3) * 18}" r="{14 + (k % 3) * 8}" fill="#9a0a0a"/>' for k in range(5))
+    h = (bg('dark') + '<div style="position:absolute;left:0;top:1450px;width:1080px;height:500px;background:linear-gradient(#5a5a60,#2a2a30)"></div>'
+         + fig(f'{u}-o', 330, 900, 440, role='blue', hat='samo', pose='kneel', mood='sad', beard=True)
+         + f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0">{drops}</svg>')
+    js = ''
+    t = c.t0 + 0.2
+    for k in range(3):
+        js += f'tl.fromTo("#{u}-o-svg",{{rotation:0,svgOrigin:"150 600"}},{{rotation:18,svgOrigin:"150 600",duration:.16,yoyo:true,repeat:1,ease:"power2.in"}},{t + k * 0.5:.3f});\n'
+        c.sfx.append((t + k * 0.5 + 0.16, 'thump'))
+    for k in range(5):
+        js += f'tl.fromTo("#{u}-d{k}",{{scale:0,transformOrigin:"50% 50%"}},{{scale:1,duration:.2,ease:"back.out(2)"}},{t + 0.3 + k * 0.25:.3f});\n'
+    return R(h, js=js, focus=('50% 58%', '50% 80%'), fx=[('flash', t + 1.16, .35)], bgc='#0c0e16')
+
+
+@tag('boy')
+def s_boy(c, a):
+    u = c.uid
+    h = (bg('dark') + '<div class="spot"></div>' + fig(f'{u}-b', 400, 1040, 280, role='green', hat='child', pose='kneel', mood='sad'))
+    js = f'tl.fromTo("#{u}-b",{{x:0}},{{x:6,duration:.06,yoyo:true,repeat:13,ease:"none"}},{c.t0 + 0.2:.3f});\n'
+    th, tj = nametag(c, 0, (a + [''])[0], x=330, top=820)
+    css = '.spot{position:absolute;left:190px;top:600px;width:700px;height:1100px;background:radial-gradient(ellipse at 50% 60%,rgba(255,230,180,.35),rgba(255,230,180,0) 65%)}'
+    return R(h + th, css=css, js=js + tj, focus=('50% 70%',), bgc='#0c0e16')
+
+
+@tag('drag')
+def s_drag(c, a):
+    u = c.uid
+    grp = (fig(f'{u}-g1', 160, 860, 380, role='red', hat='gat') + fig(f'{u}-b', 420, 1100, 240, role='green', hat='child', mood='sad')
+           + fig(f'{u}-g2', 560, 860, 380, role='red', hat='gat'))
+    h = bg('hall') + f'<div id="{u}-grp" style="position:absolute;inset:0">{grp}</div>'
+    js = f'tl.fromTo("#{u}-grp",{{x:120}},{{x:-520,duration:{c.d:.3f},ease:"power1.in"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-b-svg",{{rotation:-6,svgOrigin:"150 600"}},{{rotation:6,svgOrigin:"150 600",duration:.18,yoyo:true,repeat:7,ease:"sine.inOut"}},{c.t0:.3f});\n'
+    c.sfx.append((c.t0 + 0.2, 'whoosh'))
+    return R(h, js=js, focus=('45% 66%',), bgc='#3a120a')
+
+
+@tag('chest')
+def s_chest(c, a):
+    state = (a + [''])[0] or 'closed'
+    u = c.uid
+    cid = f'{u}-ch'
+    sky = dict(heat='dawn', dark='dark').get(state, 'hall')
+    h = bg(sky) + f'<div style="position:absolute;left:190px;top:700px;width:700px">{chest_svg(cid, state)}</div>'
+    js = ''
+    if state == 'enter':
+        h = (bg('hall') + f'<div style="position:absolute;left:190px;top:200px;width:700px;height:740px;overflow:hidden">'
+             + fig(f'{u}-p', 220, 40, 260, role='prince', hat='ikseon', mood='sad') + '</div>'
+             + f'<div style="position:absolute;left:190px;top:700px;width:700px">{chest_svg(cid, "enter")}</div>')
+        js += f'tl.fromTo("#{u}-p",{{y:0}},{{y:600,duration:1.2,ease:"power2.in"}},{c.t0 + 0.25:.3f});\n'
+        c.sfx.append((c.t0 + 1.4, 'thump'))
+    if state == 'lock':
+        t = hit_time(c, .3)
+        js += f'tl.fromTo("#{cid}-lid",{{rotation:-105,svgOrigin:"30 121"}},{{rotation:0,svgOrigin:"30 121",duration:.4,ease:"power3.in"}},{t - 0.4:.3f});\n'
+        js += f'tl.fromTo("#{cid}-lock",{{opacity:0,y:-120}},{{opacity:1,y:0,duration:.22,ease:"power4.in"}},{t + 0.35:.3f});\n'
+        c.sfx += [(t, 'impact'), (t + 0.57, 'clack')]
+        return R(h, css=CSS_COMMON, js=js, focus=('50% 45%',), fx=[('shake', t, 6, 14)], bgc='#3a120a')
+    if state == 'nails':
+        js += f'tl.fromTo("#{cid}-nails",{{opacity:0}},{{opacity:0,duration:.01}},{c.t0:.3f});\n'
+        h += f'<div class="hm" id="{u}-hm"></div>'
+        t = c.t0 + 0.3
+        for k in range(3):
+            js += f'tl.fromTo("#{u}-hm",{{rotation:-40}},{{rotation:10,duration:.14,ease:"power4.in"}},{t + k * 0.4:.3f});\n'
+            c.sfx.append((t + k * 0.4 + 0.14, 'hit'))
+        js += f'tl.to("#{cid}-nails",{{opacity:1,duration:.02}},{t + 0.14:.3f});\n'
+        js += f'tl.to("#{cid}-rope1",{{strokeDashoffset:0,duration:.5,ease:"power2.out"}},{t + 1.3:.3f});\n'
+        js += f'tl.to("#{cid}-rope2",{{strokeDashoffset:0,duration:.5,ease:"power2.out"}},{t + 1.45:.3f});\n'
+        c.sfx.append((t + 1.3, 'crackle', 0.7))
+        css = CSS_COMMON + '.hm{position:absolute;left:600px;top:520px;width:40px;height:220px;background:#5a3a1a;border-radius:8px;transform-origin:50% 100%}.hm::before{content:"";position:absolute;left:-40px;top:-20px;width:120px;height:56px;background:#3a3a40;border-radius:10px}'
+        return R(h, css=css, js=js, focus=('50% 42%',), fx=[('shake', t + 0.14, 3, 10)], bgc='#3a120a')
+    if state == 'heat':
+        h = (bg('dawn', 'filter:saturate(1.4) brightness(1.1)') + f'<div class="sun" id="{u}-sun"></div>'
+             + f'<div style="position:absolute;left:190px;top:760px;width:700px" id="{u}-cw">{chest_svg(cid, "heat")}</div>')
+        js += f'tl.fromTo("#{u}-sun",{{scale:.9}},{{scale:1.15,duration:.5,yoyo:true,repeat:{max(1, int(c.d / .5))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+        js += f'tl.fromTo("#{u}-cw",{{scaleY:1,transformOrigin:"50% 100%"}},{{scaleY:1.03,duration:.25,yoyo:true,repeat:{max(1, int(c.d / .25))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+        css = CSS_COMMON + '.sun{position:absolute;left:390px;top:330px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fffbe0,#ffd36a 55%,rgba(255,180,60,0) 72%)}'
+        return R(h, css=css, js=js, focus=('50% 30%', '50% 50%'), bgc='#e8a970')
+    if state == 'in':
+        h = bg('hall') + f'<div id="{u}-cw" style="position:absolute;left:190px;top:700px;width:700px">{chest_svg(cid, "closed").replace('stroke-dashoffset="0"', 'stroke-dashoffset="380"')}</div>'
+        js += f'tl.fromTo("#{u}-cw",{{x:900,rotation:4}},{{x:0,rotation:0,duration:.7,ease:"power3.out"}},{c.t0 + .1:.3f});\n'
+        c.sfx += [(c.t0 + .1, 'whoosh'), (c.t0 + .8, 'thump')]
+    if state == 'dark':
+        h = bg('dark') + f'<div style="position:absolute;left:190px;top:760px;width:700px;filter:brightness(.45)">{chest_svg(cid, "dark")}</div>'
+    return R(h, css=CSS_COMMON, js=js, focus=('50% 45%',), bgc='#3a120a')
+
+
+@tag('days')
+def s_days(c, a):
+    nums = [x for x in (a + [''])[0].split(',') if x] or ['1', '2', '5', '8']
+    word = c.words.get('day', 'DAY')
+    u = c.uid
+    spans = ''.join(f'<b id="{u}-n{k}" class="dn">{esc(n)}</b>' for k, n in enumerate(nums))
+    h = (f'<div id="{u}-sky" style="position:absolute;inset:0;background:#e98a2c"></div><div class="sun" id="{u}-sun"></div>'
+         '<div style="position:absolute;left:0;top:1060px;width:1080px;height:860px;background:linear-gradient(#a0582a,#3a1a0a)"></div>'
+         f'<div style="position:absolute;left:340px;top:800px;width:400px">{chest_svg(u + "-ch", "days")}</div>'
+         f'<div class="dc"><span class="dw">{esc(word)}</span> <span class="dns">{spans}</span></div>')
+    marks = [s for s in c.segs if c.t0 <= s < c.t0 + c.d][:len(nums)]
+    if len(marks) < len(nums):
+        marks = [c.t0 + 0.15 + k * (c.d - 0.5) / len(nums) for k in range(len(nums))]
+    js = ''
+    for k, m in enumerate(marks):
+        js += f'tl.set("#{u}-n{k}",{{opacity:1}},{m:.3f});\n'
+        if k:
+            js += f'tl.set("#{u}-n{k - 1}",{{opacity:0}},{m:.3f});\n'
+        sky = ['#e98a2c', '#24305a', '#e0a040', '#3a1a10'][k % 4]
+        js += f'tl.to("#{u}-sky",{{backgroundColor:"{sky}",duration:.2}},{m:.3f});\n'
+        c.sfx.append((m, 'tick'))
+    js += f'tl.fromTo("#{u}-sun",{{rotation:0,transformOrigin:"50% 300%"}},{{rotation:-200,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    css = (CSS_COMMON + '.sun{position:absolute;left:440px;top:380px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fff6c8,#ffd36a 50%,rgba(255,180,60,0) 70%)}'
+           '.dc{position:absolute;left:120px;right:192px;top:420px;text-align:center;font:400 150px/1 Oswald,sans-serif;color:#fff;text-shadow:0 8px 30px rgba(0,0,0,.6)}'
+           '.dw{font-size:90px;color:#ffd400}.dns{position:relative;display:inline-block;width:150px;height:150px;vertical-align:bottom}'
+           '.dn{position:absolute;left:0;top:0;width:150px;text-align:center;font-weight:400;opacity:0}')
+    return R(h, css=css, js=js, focus=('50% 25%', '50% 50%'), bgc='#e98a2c')
+
+
+@tag('dead')
+def s_dead(c, a):
+    text = (a + [''])[0]
+    u = c.uid
+    h = (bg('dark') + f'<div style="position:absolute;left:190px;top:820px;width:700px;filter:brightness(.4)">{chest_svg(u + "-ch", "dark")}</div>'
+         + stamp_html(f'{u}-st', text, 460, '#e0342a'))
+    t = c.t0 + 0.2
+    js = slam(f'#{u}-st', t, -4)
+    c.sfx += [(t + .2, 'impact')]
+    return R(h, css=CSS_COMMON, js=js, focus=('50% 30%',), fx=[('flash', t + 0.2, .6)], bgc='#0c0e16')
+
+
+@tag('hanja')
+def s_hanja(c, a):
+    ch, l1, l2 = ((a + ['', '', ''])[:3])
+    u = c.uid
+    h = (bg('ink') + f'<div class="hj" id="{u}-hj">{esc(ch)}</div>'
+         + f'<div class="hm1" id="{u}-m1">{esc(l1)}</div><div class="hm2" id="{u}-m2">{esc(l2)}</div>')
+    css = ('.hj{position:absolute;left:120px;right:192px;top:380px;text-align:center;font:400 300px/1.05 HanjaEP,serif;color:#f3ead2;text-shadow:0 0 40px rgba(255,220,150,.3)}'
+           '.hm1,.hm2{position:absolute;left:120px;right:192px;text-align:center;font:700 52px/1.1 "EB Garamond",serif;color:#ffd27a}'
+           '.hm1{top:760px}.hm2{top:840px}')
+    js = f'tl.fromTo("#{u}-hj",{{opacity:0,scale:1.25,filter:"blur(16px)"}},{{opacity:1,scale:1,filter:"blur(0px)",duration:.8,ease:"power2.out"}},{c.t0 + .05:.3f});\n'
+    js += blur_in(f'#{u}-m1', c.t0 + 0.6) + blur_in(f'#{u}-m2', c.t0 + 0.9)
+    c.sfx.append((c.t0 + 0.1, 'flash'))
+    return R(h, css=css, js=js, focus=('50% 30%',), bgc='#101014')
+
+
+@tag('funeral')
+def s_funeral(c, a):
+    u = c.uid
+    banners = ''.join(f'<div class="bn" style="left:{120 + k * 230}px;top:{620 + (k % 2) * 40}px"></div>' for k in range(5))
+    h = (bg('dawn', 'filter:grayscale(.6) brightness(.8)') + f'<div id="{u}-pr" style="position:absolute;left:0;top:0;width:1600px;height:1920px">'
+         + banners + f'<div style="position:absolute;left:0;top:1100px;width:1600px">{J.crowd(14, 400, 1.25, "", False).replace("width=\"1080\"", "width=\"1600\"")}</div></div>')
+    css = '.bn{position:absolute;width:70px;height:420px;background:#f1ede4;border-top:20px solid #3a3a40;box-shadow:0 10px 20px rgba(0,0,0,.4)}'
+    js = f'tl.fromTo("#{u}-pr",{{x:0}},{{x:-420,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    return R(h, css=css, js=js, focus=('50% 60%',), bgc='#8fb0d0')
+
+
+@tag('screen')
+def s_screen(c, a):
+    u = c.uid
+    h = (screen_bg(.25) + fig(f'{u}-k', 40, 620, 440, role='king', hat='ikseon', beard=True, mood='sad')
+         + fig(f'{u}-l', 580, 780, 400, role='lady', hat='lady', pose='bow', look=-1))
+    js = f'tl.fromTo("#{u}-l",{{x:60}},{{x:0,duration:.8,ease:"power2.out"}},{c.t0:.3f});\n'
+    t1, j1 = nametag(c, 0, (a + ['', ''])[0], right=0, top=600, at=c.t0 + 0.3)
+    t2, j2 = nametag(c, 1, (a + ['', ''])[1], x=120, top=420, at=c.t0 + 0.7)
+    return R(h + t1 + t2, js=js + j1 + j2, focus=('76% 48%', '24% 38%'), bgc='#20304f')
+
+
+@tag('palace')
+def s_palace(c, a):
+    tod, label, extra = ((a + ['', '', ''])[:3])
+    tod = tod if tod in ('day', 'night', 'dawn', 'hot') else 'dawn'
+    u = c.uid
+    sky = dict(day='dawn', dawn='dawn', night='night', hot='dawn')[tod]
+    h = bg(sky, 'filter:saturate(1.5) brightness(1.15)' if tod == 'hot' else '') + f'<div id="{u}-hl" style="position:absolute;left:-40px;top:700px;width:1160px">{J.hall(1160)}</div>'
+    js = ''
+    if tod == 'hot':
+        h += f'<div id="{u}-sun" style="position:absolute;left:390px;top:330px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fffbe0,#ffd36a 55%,rgba(255,180,60,0) 72%)"></div>'
+        js += f'tl.fromTo("#{u}-sun",{{scale:.9}},{{scale:1.15,duration:.5,yoyo:true,repeat:{max(1, int(c.d / .5))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+        js += f'tl.fromTo("#{u}-hl",{{scaleY:1,transformOrigin:"50% 100%"}},{{scaleY:1.02,duration:.25,yoyo:true,repeat:{max(1, int(c.d / .25))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    if label:
+        h += pill_html(f'{u}-loc', label, 560)
+        js += pop(f'#{u}-loc', c.t0 + 0.3)
+        c.sfx.append((c.t0 + 0.3, 'clack'))
+    if extra == 'lanterns':
+        lb, lj = lanterns(u, 7, c.d)
+        h += lb
+        js += lj.replace(',0);\n', f',{c.t0:.3f});\n')
+    return R(h, js=js, focus=('50% 50%',), bgc='#8fb0d0')
+
+
+@tag('door')
+def s_door(c, a):
+    mode = (a + [''])[0] or 'lit'
+    u = c.uid
+    if mode == 'lit':
+        h = (bg('warm') + f'<div style="position:absolute;left:300px;top:640px;width:480px">{J.paper_door(480, 640, True)}</div>'
+             f'<div id="{u}-glow" style="position:absolute;left:190px;top:560px;width:700px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(255,230,150,.55),rgba(255,200,100,0) 65%)"></div>')
+        js = f'tl.fromTo("#{u}-glow",{{opacity:.5,scale:.9}},{{opacity:1,scale:1.08,duration:.7,yoyo:true,repeat:3,ease:"sine.inOut"}},{c.t0:.3f});\n'
+        return R(h, js=js, focus=('50% 50%',), bgc='#c06a28')
+    h = (bg('dark') + f'<div class="dr">{J.paper_door(520, 700, False)}'
+         f'<div class="dr-boy" id="{u}-boy">{J.fig_svg("fgs", u + "-bs", role="prince", hat="child", pose="kneel")}</div>'
+         f'<div class="dr-lit" id="{u}-lit"></div></div><div class="rain" id="{u}-rain" style="opacity:.35"></div>')
+    t = hit_time(c, .3)
+    css = ('.dr{position:absolute;left:280px;top:600px;width:520px;height:700px;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.8)}'
+           '.dr-boy{position:absolute;left:110px;top:200px;width:300px;filter:brightness(0) blur(2px);opacity:.75}'
+           '.dr-lit{position:absolute;inset:0;background:#e8f2ff;mix-blend-mode:screen;opacity:0}'
+           '.rain{position:absolute;inset:-200px;background:repeating-linear-gradient(100deg,rgba(190,210,255,0) 0 22px,rgba(190,210,255,.35) 22px 24px)}')
+    js = f'tl.fromTo("#{u}-lit",{{opacity:0}},{{opacity:.85,duration:.04}},{t:.3f});\n'
+    js += f'tl.to("#{u}-lit",{{opacity:0,duration:.4,ease:"power2.out"}},{t + 0.06:.3f});\n'
+    js += f'tl.fromTo("#{u}-boy",{{x:0}},{{x:6,duration:.05,yoyo:true,repeat:15,ease:"none"}},{c.t0 + 0.2:.3f});\n'
+    js += f'tl.fromTo("#{u}-rain",{{y:0}},{{y:200,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    c.sfx += [(t, 'crackle', 1.0), (t, 'thump')]
+    return R(h, css=css, js=js, focus=('50% 50%',), fx=[('flash', t, .7)], bgc='#0c0e16')
+
+
+@tag('storm')
+def s_storm(c, a):
+    u = c.uid
+    h = (bg('night', 'filter:brightness(.7)') + f'<div class="rain" id="{u}-rain"></div>' + bolt(f'{u}-bolt', 560)
+         + f'<div style="position:absolute;left:0;top:1080px;width:1080px">{ROOF.format(cls="th-roof", fill="#03040a")}</div>'
+         + '<div style="position:absolute;left:0;top:1560px;width:1080px;height:400px;background:#03040a"></div>')
+    t = hit_time(c, .35)
+    css = '.rain{position:absolute;inset:-200px;background:repeating-linear-gradient(100deg,rgba(190,210,255,0) 0 22px,rgba(190,210,255,.35) 22px 24px)}.th-roof{width:1080px}'
+    js = f'tl.fromTo("#{u}-rain",{{y:0}},{{y:260,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-bolt",{{opacity:0}},{{opacity:1,duration:.03}},{t - 0.02:.3f});\n'
+    js += f'tl.to("#{u}-bolt",{{opacity:0,duration:.35,ease:"power2.in"}},{t + 0.2:.3f});\n'
+    c.sfx += [(t, 'impact'), (t, 'crackle', 1.6)]
+    return R(h, css=css, js=js, focus=('55% 30%',), fx=[('flash', t, .95), ('shake', t, 9, 16)], bgc='#060a1c')
+
+
+@tag('memoir')
+def s_memoir(c, a):
+    title = (a + [''])[0] or c.words.get('memoir', '')
+    u = c.uid
+    h = (bg('paper') + fig(f'{u}-lady', 110, 760, 380, role='lady', hat='lady')
+         + f'<div class="mm" id="{u}-mm"><div class="mm-t">{esc(title)}</div><div class="mm-l"></div><div class="mm-l"></div><div class="mm-l s"></div></div>')
+    css = ('.mm{position:absolute;left:500px;top:620px;width:400px;height:560px;background:#f3e6c6;border:6px solid #7a5a3a;padding:36px 30px;box-shadow:0 24px 50px rgba(0,0,0,.5)}'
+           '.mm-t{font:italic 700 40px/1.15 "EB Garamond",serif;color:#3a2214}'
+           '.mm-l{height:8px;background:#7a6a58;opacity:.5;margin-top:30px;border-radius:4px}.mm-l.s{width:60%}')
+    js = f'tl.fromTo("#{u}-mm",{{rotation:4,y:40}},{{rotation:-2,y:0,duration:.6,ease:"power2.out"}},{c.t0 + .05:.3f});\n'
+    return R(h, css=css, js=js, focus=('62% 42%', '27% 50%'), bgc='#c9b088')
+
+
+@tag('book')
+def s_book(c, a):
+    ch, title = ((a + ['', ''])[:2])
+    u = c.uid
+    h = bg('hall') + f'<div class="bk" id="{u}-bk"><div class="bk-h">{esc(ch)}</div><div class="bk-t">{esc(title)}</div></div>'
+    css = ('.bk{position:absolute;left:290px;top:430px;width:500px;height:590px;background:#efe3c4;border:10px solid #5a2a14;border-radius:8px;'
+           'box-shadow:0 30px 60px rgba(0,0,0,.6);text-align:center}'
+           '.bk-h{font:400 190px/1.05 HanjaEP,serif;color:#1a1210;margin-top:36px;writing-mode:vertical-rl;display:inline-block;height:400px}'
+           '.bk-t{font:italic 700 36px/1.15 "EB Garamond",serif;color:#5a2a14;margin:14px 34px 0}')
+    js = f'tl.fromTo("#{u}-bk",{{rotation:-6,y:60}},{{rotation:0,y:0,duration:.5,ease:"back.out(1.4)"}},{c.t0 + .05:.3f});\n'
+    c.sfx.append((c.t0 + 0.1, 'thump'))
+    return R(h, css=css, js=js, focus=('50% 32%',), bgc='#3a120a')
+
+
+@tag('seal')
+def s_seal(c, a):
+    u = c.uid
+    h = (bg('hall') + '<div class="doc"><div class="doc-l"></div><div class="doc-l"></div><div class="doc-l"></div><div class="doc-l"></div><div class="doc-l"></div>'
+         f'<div class="imp" id="{u}-imp"></div></div><div class="sl" id="{u}-sl"></div>')
+    t = hit_time(c, .3)
+    css = ('.doc{position:absolute;left:220px;top:560px;width:640px;height:760px;background:#f3e6c6;border:6px solid #8a6a48;display:flex;flex-direction:row-reverse;gap:44px;padding:60px}'
+           '.doc-l{width:16px;height:520px;background:linear-gradient(#2a201a 0 12%,transparent 12% 16%,#2a201a 16% 40%,transparent 40% 44%,#2a201a 44% 80%,transparent 80%);opacity:.7}'
+           '.imp{position:absolute;left:200px;top:400px;width:230px;height:230px;border:14px solid #c0201a;background:rgba(192,32,26,.15);opacity:0;transform:rotate(-4deg)}'
+           '.sl{position:absolute;left:400px;top:930px;width:260px;height:300px;background:linear-gradient(#9a7a3a,#5a4220);border-radius:20px 20px 8px 8px;box-shadow:0 30px 40px rgba(0,0,0,.6)}')
+    js = f'tl.fromTo("#{u}-sl",{{y:-420}},{{y:0,duration:.3,ease:"power4.in"}},{t - 0.3:.3f});\n'
+    js += f'tl.to("#{u}-sl",{{y:-520,duration:.45,ease:"power2.out"}},{t + 0.15:.3f});\n'
+    js += f'tl.fromTo("#{u}-imp",{{opacity:0}},{{opacity:1,duration:.03}},{t:.3f});\n'
+    c.sfx += [(t, 'impact'), (t, 'hit')]
+    return R(h, css=css, js=js, focus=('50% 50%',), fx=[('shake', t, 5, 10)], bgc='#3a120a')
+
+
+@tag('crowd')
+def s_crowd(c, a):
+    u = c.uid
+    lb, lj = lanterns(u, 8, c.d, seed=3)
+    h = bg('night') + f'<div style="position:absolute;left:0;top:1260px;width:1080px">{J.crowd(11, 400, 1.25, "", True)}</div>' + lb
+    return R(h, js=lj.replace(',0);\n', f',{c.t0:.3f});\n'), focus=('50% 75%',), bgc='#060a1c')
+
+
+@tag('kill')
+def s_kill(c, a):
+    u = c.uid
+    h = (bg('blood') + '<div class="tz-moon"></div>'
+         + f'<div class="tz-fig">{J.fig_svg("fgs", u + "-fs", role="prince", hat="ikseon", pose="shout")}</div>'
+         + f'<div class="tz-sw" id="{u}-sw"></div>' + splatter(f'{u}-sp')
+         + f'<div class="tz-fall" id="{u}-fall">{J.fig_svg("fgs", u + "-fl", role="white", hat="gat")}</div>')
+    t = hit_time(c, .4)
+    css = ('.tz-moon{position:absolute;left:640px;top:330px;width:240px;height:240px;border-radius:50%;background:#f6d8c0;opacity:.85}'
+           '.tz-fig{position:absolute;left:260px;top:620px;width:520px;filter:brightness(0)}'
+           '.tz-sw{position:absolute;left:760px;top:420px;width:22px;height:380px;background:linear-gradient(#e9eef5,#7a8494);border-radius:6px;transform-origin:50% 100%;transform:rotate(28deg)}'
+           '.tz-fall{position:absolute;left:640px;top:800px;width:300px;filter:brightness(0);opacity:.9}')
+    js = f'tl.fromTo("#{u}-sw",{{rotation:28}},{{rotation:-70,duration:.16,ease:"power4.in"}},{t - 0.16:.3f});\n'
+    js += f'tl.fromTo("#{u}-sp",{{scale:0,opacity:0}},{{scale:1,opacity:1,duration:.14,ease:"power4.out"}},{t:.3f});\n'
+    js += f'tl.fromTo("#{u}-fall",{{y:0,rotation:0}},{{y:900,rotation:85,duration:.9,ease:"power2.in"}},{t + 0.05:.3f});\n'
+    c.sfx += [(t, 'impact'), (t, 'hit'), (t, 'crackle', 0.9)]
+    return R(h, css=css, js=js, focus=('62% 40%',), fx=[('flash', t, .9), ('shake', t, 7, 18)], bgc='#5a0806')
+
+
+# ---- people with photos, and generic cards -----------------------------------------------------------
+@tag('photo')
+def s_photo(c, a):
+    key, name, role = ((a + ['', '', ''])[:3])
+    u = c.uid
+    src = c.photo(key)
+    h = bg('ink') + f'<div class="ph" id="{u}-ph"><div class="phi" style="background-image:url({src})"></div></div>'
+    if c.var == 0:
+        h += (f'<div class="tag" id="{u}-tn" style="left:120px;right:192px;top:380px;white-space:normal"><span class="tg-name">{esc(name)}</span>'
+              + (f'<span class="tg-role">{esc(role)}</span>' if role else '') + '</div>')
+    css = ('.ph{position:absolute;left:250px;top:560px;width:580px;height:720px;background:#f3eee2;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.6);transform:rotate(-2deg)}'
+           '.phi{width:100%;height:100%;background-size:cover;background-position:50% 25%;filter:grayscale(1) sepia(.35) contrast(1.05)}')
+    js = f'tl.fromTo("#{u}-ph",{{y:50,rotation:-5}},{{y:0,rotation:-2,duration:.5,ease:"power3.out"}},{c.t0 + 0.02:.3f});\n'
+    if c.var == 0:
+        js += pop(f'#{u}-tn', c.t0 + 0.25)
+        c.sfx += [(c.t0 + 0.05, 'flash'), (c.t0 + 0.25, 'clack')]
+    return R(h, css=css, js=js, focus=('50% 42%',), bgc='#101014')
+
+
+def _panel(c, k, key, x, top, w):
+    """One side of a cast card: a photo if the key has one, otherwise a drawn Joseon figure."""
+    u = f'{c.uid}-c{k}'
+    joseon = dict(king=dict(role='king', hat='ikseon', beard=True), prince=dict(role='prince', hat='ikseon'),
+                  lady=dict(role='lady', hat='lady'), boy=dict(role='green', hat='child'))
+    if key in joseon:
+        return fig(u, x, top, w, **joseon[key])
+    return (f'<div class="cph" id="{u}" style="left:{x}px;top:{top}px;width:{w}px;height:{int(w * 1.25)}px">'
+            f'<div class="phi" style="background-image:url({c.photo(key)})"></div></div>')
+
+
+@tag('cast')
+def s_cast(c, a):
+    k1, t1, k2, t2 = ((a + ['', '', '', ''])[:4])
+    u = c.uid
+    h = bg('ink') + _panel(c, 0, k1, 60, 700, 440) + _panel(c, 1, k2, 580, 760, 440)
+    css = ('.cph{position:absolute;background:#f3eee2;padding:14px;box-shadow:0 24px 50px rgba(0,0,0,.6)}'
+           '.phi{width:100%;height:100%;background-size:cover;background-position:50% 25%;filter:grayscale(1) sepia(.35)}')
+    js = f'tl.fromTo("#{u}-c0",{{x:-200,opacity:0}},{{x:0,opacity:1,duration:.4,ease:"power3.out"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-c1",{{x:200,opacity:0}},{{x:0,opacity:1,duration:.4,ease:"power3.out"}},{c.t0 + 0.35:.3f});\n'
+    th1, tj1 = nametag(c, 0, t1, x=120, top=440, at=c.t0 + 0.3)
+    th2, tj2 = nametag(c, 1, t2, right=0, top=560, at=c.t0 + 0.7)
+    return R(h + th1 + th2, css=css, js=js + tj1 + tj2, focus=('28% 50%', '72% 52%'), bgc='#101014')
+
+
+@tag('year')
+def s_year(c, a):
+    big, sub = ((a + ['', ''])[:2])
+    u = c.uid
+    h = bg('blood') + f'<div class="yb" id="{u}-y">{esc(big)}</div><div class="ys" id="{u}-s">{esc(sub)}</div>'
+    css = ('.yb{position:absolute;left:120px;right:192px;top:460px;text-align:center;font:400 230px/1 Oswald,sans-serif;color:#ffd27a}'
+           '.ys{position:absolute;left:120px;right:192px;top:730px;text-align:center;font:400 96px/1.05 Oswald,sans-serif;color:#fff;text-transform:uppercase}')
+    js = slam(f'#{u}-y', c.t0 + 0.08) + slam(f'#{u}-s', c.t0 + 0.45)
+    c.sfx += [(c.t0 + 0.08, 'impact'), (c.t0 + 0.45, 'thump')]
+    return R(h, css=css, js=js, focus=('50% 33%',), fx=[('flash', c.t0 + 0.3, .45)], bgc='#5a0806')
+
+
+@tag('stamp')
+def s_stamp(c, a):
+    text = (a + [''])[0]
+    u = c.uid
+    h = bg('paper') + '<div class="sp-l"></div>' + stamp_html(f'{u}-st', text, 720, '#c0201a')
+    css = '.sp-l{position:absolute;left:180px;top:420px;width:720px;height:900px;background:repeating-linear-gradient(#0000 0 58px,rgba(60,40,20,.25) 58px 62px)}'
+    t = c.t0 + 0.25
+    js = slam(f'#{u}-st', t, -6)
+    c.sfx += [(t + 0.2, 'impact'), (t + 0.2, 'thump')]
+    return R(h, css=css, js=js, focus=('50% 42%',), fx=[('shake', t + 0.2, 5, 12)], bgc='#c9b088')
+
+
+@tag('route')
+def s_route(c, a):
+    p1, p2 = ((a + ['', ''])[:2])
+    u = c.uid
+    h = (bg('paper') + f'<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><path id="{u}-ln" d="M260 1300 Q540 700 820 560" fill="none" stroke="#b3261e" stroke-width="12" stroke-dasharray="1100" stroke-dashoffset="1100" stroke-linecap="round"/>'
+         f'<circle cx="260" cy="1300" r="22" fill="#1a1210"/><circle cx="820" cy="560" r="22" fill="#1a1210"/></svg>'
+         f'<div class="rl" style="left:120px;top:1340px">{esc(p1)}</div><div class="rl" style="left:560px;top:430px">{esc(p2)}</div>')
+    css = '.rl{position:absolute;font:800 44px/1 Inter,sans-serif;color:#1a1210;letter-spacing:.06em}'
+    js = f'tl.fromTo("#{u}-ln",{{strokeDashoffset:1100}},{{strokeDashoffset:0,duration:{min(1.6, c.d - .2):.3f},ease:"power2.inOut"}},{c.t0 + .1:.3f});\n'
+    return R(h, css=css, js=js, focus=('50% 50%',), bgc='#c9b088')
+
+
+@tag('movie')
+def s_movie(c, a):
+    title, sub, also = ((a + ['', '', ''])[:3])
+    u = c.uid
+    holes = ''.join(f'<i style="top:{y}px"></i>' for y in range(0, 1920, 90))
+    h = (bg('ink') + f'<div class="fs l">{holes}</div><div class="fs r">{holes}</div>'
+         + f'<div class="mw" id="{u}-w">{esc(c.words.get("watch", "WATCH"))}</div><div class="mt" id="{u}-t">{esc(title)}</div>'
+         + f'<div class="ms" id="{u}-s">{esc(sub)}</div><div class="ma" id="{u}-a">{esc(also)}</div>')
+    css = ('.fs{position:absolute;top:0;width:70px;height:1920px;background:#050506}.fs.l{left:0}.fs.r{right:0}'
+           '.fs i{position:absolute;left:18px;width:34px;height:50px;border-radius:6px;background:#2a2a30}'
+           '.mw,.mt,.ms,.ma{position:absolute;left:120px;right:192px;text-align:center}'
+           '.mw{top:440px;font:800 40px/1 Inter,sans-serif;color:#ffd400;letter-spacing:.14em}'
+           '.mt{top:520px;font:400 190px/1 Oswald,sans-serif;color:#fff}'
+           '.ms{top:740px;font:800 52px/1.1 Inter,sans-serif;color:#fff}'
+           '.ma{top:860px;font:700 38px/1.2 Inter,sans-serif;color:#c9c9d0}')
+    js = blur_in(f'#{u}-w', c.t0 + .05) + slam(f'#{u}-t', c.t0 + .2) + blur_in(f'#{u}-s', c.t0 + .55) + blur_in(f'#{u}-a', c.t0 + .8)
+    c.sfx += [(c.t0 + .4, 'impact')]
+    return R(h, css=css, js=js, focus=('50% 33%',), bgc='#101014')
+
+
+# ---- 1909-1910: court, prison, the mother's gift ------------------------------------------------------
+BARS = ''.join(f'<div class="bar" style="left:{x}px"></div>' for x in range(-20, 1100, 150))
+BAR_CSS = '.bar{position:absolute;top:0;width:34px;height:1920px;background:linear-gradient(90deg,#0b0c10,#3a3f4c 45%,#0b0c10);box-shadow:8px 0 20px rgba(0,0,0,.6)}'
+
+
+@tag('court')
+def s_court(c, a):
+    mode = (a + [''])[0] or 'stand'
+    u = c.uid
+    judges = ''.join(mfig(f'{u}-j{k}', 100 + k * 300, 470, 280, 'judge') for k in range(3))
+    h = (bg('wood') + judges + '<div class="bench"></div>'
+         + mfig(f'{u}-d', 360, 1180, 360, 'prisoner', 'raise' if mode == 'speak' else 'stand'))
+    css = ('.bench{position:absolute;left:40px;top:760px;width:1000px;height:200px;background:linear-gradient(#6a4224,#3a2412);border-top:14px solid #2a1808;box-shadow:0 20px 40px rgba(0,0,0,.6)}')
+    js = ''
+    fx = []
+    if mode == 'speak':
+        js += f'tl.fromTo("#{u}-d-svg-arm",{{rotation:60,svgOrigin:"205 190"}},{{rotation:0,svgOrigin:"205 190",duration:.35,ease:"power3.out"}},{c.t0 + .3:.3f});\n'
+        js += f'tl.fromTo("#{u}-j1",{{y:0}},{{y:-14,duration:.3,ease:"power2.out"}},{c.t0 + .6:.3f});\n'
+    if mode == 'sentence':
+        h += '<div class="gv" id="' + u + '-gv"></div>'
+        t = hit_time(c, .5)
+        css += '.gv{position:absolute;left:520px;top:620px;width:150px;height:60px;background:#3a2412;border-radius:10px;transform-origin:100% 50%}'
+        js += f'tl.fromTo("#{u}-gv",{{rotation:-50,y:-60}},{{rotation:0,y:120,duration:.18,ease:"power4.in"}},{t - 0.18:.3f});\n'
+        c.sfx += [(t, 'impact'), (t, 'hit')]
+        fx = [('flash', t, .85), ('shake', t, 7, 16)]
+        h += f'<div id="{u}-red" style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(180,20,20,0),rgba(150,0,0,.55));opacity:0"></div>'
+        js += f'tl.fromTo("#{u}-red",{{opacity:0}},{{opacity:1,duration:.3}},{t:.3f});\n'
+    th, tj = nametag(c, 0, (a + ['', ''])[1], right=0, top=980 - 120, at=c.t0 + 0.4)
+    return R(h + th, css=css, js=js + tj, focus=('50% 33%', '50% 72%'), fx=fx, bgc='#3a2414')
+
+
+@tag('prison')
+def s_prison(c, a):
+    mode = (a + [''])[0] or 'write'
+    u = c.uid
+    h = bg('cell') + '<div class="win"><i></i></div><div class="floor"></div><div class="beam"></div>'
+    js = ''
+    if mode == 'write':
+        h += mfig(f'{u}-p', 330, 800, 420, 'prisoner', 'sit')
+        js += f'tl.fromTo("#{u}-p-svg-arm",{{rotation:-6,svgOrigin:"200 210"}},{{rotation:6,svgOrigin:"200 210",duration:.3,yoyo:true,repeat:{max(1, int(c.d / .3))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    h += '<div class="desk"></div><div class="paper"></div>'
+    h += f'<div class="bars" id="{u}-bars">{BARS}</div>'
+    css = (BAR_CSS + '.bars{position:absolute;left:-60px;top:0;width:1200px;height:1920px;opacity:.85}'
+           '.win{position:absolute;left:640px;top:380px;width:200px;height:240px;background:#0d1a33;border:14px solid #2a2d35}'
+           '.win i{position:absolute;left:70px;top:40px;width:80px;height:80px;border-radius:50%;background:#e8eef8;box-shadow:0 0 40px #9fb8e0}'
+           '.beam{position:absolute;left:380px;top:560px;width:520px;height:1100px;background:linear-gradient(160deg,rgba(200,220,255,.22),rgba(200,220,255,0) 70%);transform:skewX(-14deg)}'
+           '.floor{position:absolute;left:0;top:1400px;width:1080px;height:520px;background:linear-gradient(#2a2d35,#121318)}'
+           '.desk{position:absolute;left:230px;top:1290px;width:620px;height:180px;background:linear-gradient(#5a3820 0 22%,#3a2412 22%);box-shadow:0 20px 30px rgba(0,0,0,.5)}'
+           '.paper{position:absolute;left:400px;top:1270px;width:260px;height:24px;background:#efe6cf;transform:skewX(-30deg)}')
+    js += f'tl.fromTo("#{u}-bars",{{x:-40}},{{x:40,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    th, tj = nametag(c, 0, (a + ['', ''])[1], x=120, top=440)
+    return R(h + th, css=css, js=js + tj, focus=('50% 62%', '72% 26%'), bgc='#1a1d26')
+
+
+@tag('visitors')
+def s_visitors(c, a):
+    u = c.uid
+    h = (bg('cell') + mfig(f'{u}-p', 40, 760, 400, 'prisoner') + '<div class="wall"></div>'
+         + f'<div class="bars2">{BARS}</div>'
+         + f'<div id="{u}-gs" style="position:absolute;inset:0">' + mfig(f'{u}-g1', 520, 720, 400, 'guard', 'hand') + mfig(f'{u}-g2', 760, 800, 360, 'guard') + '</div>')
+    css = BAR_CSS + '.bars2{position:absolute;left:470px;top:0;width:150px;height:1920px;overflow:hidden}.bars2 .bar{left:40px !important}.bars2 .bar~.bar{display:none}.wall{position:absolute;left:0;top:1340px;width:1080px;height:600px;background:#121318}'
+    js = f'tl.fromTo("#{u}-gs",{{x:300}},{{x:0,duration:.7,ease:"power3.out"}},{c.t0 + .05:.3f});\n'
+    js += f'tl.fromTo("#{u}-g1-svg-arm",{{rotation:20,svgOrigin:"200 190"}},{{rotation:0,svgOrigin:"200 190",duration:.4,ease:"power2.out"}},{c.t0 + .6:.3f});\n'
+    th, tj = nametag(c, 0, (a + [''])[0], x=120, top=520)
+    c.sfx.append((c.t0 + .1, 'whoosh'))
+    return R(h + th, css=css, js=js + tj, focus=('70% 46%', '25% 46%'), bgc='#1a1d26')
+
+
+@tag('handprint')
+def s_handprint(c, a):
+    u = c.uid
+    strokes = ('<svg viewBox="0 0 1080 1920" style="position:absolute;inset:0"><g fill="none" stroke="#141010" stroke-linecap="round">'
+               f'<path id="{u}-b1" d="M260 470 Q300 620 250 820" stroke-width="34" stroke-dasharray="420" stroke-dashoffset="420"/>'
+               f'<path id="{u}-b2" d="M200 560 L330 540" stroke-width="26" stroke-dasharray="160" stroke-dashoffset="160"/>'
+               f'<path id="{u}-b3" d="M210 700 Q270 690 330 720" stroke-width="26" stroke-dasharray="160" stroke-dashoffset="160"/></g></svg>')
+    h = bg('paper') + '<div class="hp-paper"></div>' + strokes + M.palm(f'{u}-palm')
+    css = '.hp-paper{position:absolute;left:150px;top:380px;width:780px;height:1180px;background:#f3e9cf;box-shadow:0 30px 60px rgba(0,0,0,.4)}'
+    t = c.t0 + min(1.0, c.d * .5)
+    js = ''
+    for k, (dl, du) in enumerate(((0.05, .45), (.4, .25), (.6, .25))):
+        js += f'tl.to("#{u}-b{k + 1}",{{strokeDashoffset:0,duration:{du},ease:"power2.out"}},{c.t0 + dl:.3f});\n'
+    js += f'tl.fromTo("#{u}-palm",{{opacity:0,scale:1.35}},{{opacity:1,scale:1,duration:.16,ease:"power4.in"}},{t:.3f});\n'
+    c.sfx += [(c.t0 + .05, 'crackle', 0.5), (t + .16, 'thump'), (t + .16, 'impact')]
+    return R(h, css=css, js=js, focus=('50% 45%',), fx=[('shake', t + .16, 4, 8)], bgc='#c9b088')
+
+
+@tag('doc')
+def s_doc(c, a):
+    title, mode = ((a + ['', ''])[:2])
+    u = c.uid
+    cjk = any(ord(ch) > 0x2E80 for ch in title)
+    if cjk:
+        cols = ''.join(f'<div class="vl" id="{u}-v{k}" style="height:{[520, 520, 520, 360, 140][k]}px"></div>' for k in range(5))
+        h = bg('hall') + f'<div class="ms"><div class="mh">{esc(title)}</div>{cols}<div class="brush" id="{u}-br"></div></div>'
+        css = ('.ms{position:absolute;left:200px;top:440px;width:680px;height:880px;background:#f3e6c6;border:6px solid #8a6a48;display:flex;flex-direction:row-reverse;gap:46px;padding:50px 60px;box-shadow:0 30px 60px rgba(0,0,0,.6)}'
+               '.mh{font:400 110px/1.1 HanjaEP,serif;writing-mode:vertical-rl;color:#1a1210}'
+               '.vl{width:14px;background:repeating-linear-gradient(#2a201a 0 34px,transparent 34px 46px);opacity:.75;transform-origin:50% 0}'
+               '.brush{position:absolute;left:300px;top:610px;width:16px;height:220px;background:#3a2a1a;border-radius:8px;transform:rotate(18deg)}')
+        js = ''
+        for k in range(5):
+            js += f'tl.fromTo("#{u}-v{k}",{{scaleY:0}},{{scaleY:1,duration:.35,ease:"power1.out"}},{c.t0 + .15 + k * .3:.3f});\n'
+        js += f'tl.fromTo("#{u}-br",{{y:-300,opacity:1}},{{y:0,opacity:1,duration:{0.15 + 5 * .3:.3f},ease:"none"}},{c.t0 + .15:.3f});\n'
+        return R(h, css=css, js=js, focus=('62% 33%', '40% 50%'), bgc='#3a120a')
+    rows = 15 if mode == 'list' else 8
+    items = ''.join(f'<div class="dl" id="{u}-r{k}"><b>{k + 1}.</b><i style="width:{220 + (k * 137) % 300}px"></i></div>' for k in range(rows))
+    h = bg('paper') + f'<div class="dp"><div class="dt" id="{u}-t">{esc(title)}</div>{items}</div>'
+    css = ('.dp{position:absolute;left:170px;top:400px;width:740px;height:1300px;background:#f6f0e0;box-shadow:0 30px 60px rgba(0,0,0,.4);padding:50px 60px;font:700 30px/1 "Courier New",monospace;color:#2a2420}'
+           '.dt{font:400 84px/1 Oswald,sans-serif;color:#b3261e;margin-bottom:30px}'
+           '.dl{height:44px;display:flex;align-items:center;gap:20px}.dl i{display:block;height:12px;background:#4a4440;opacity:.55}')
+    js = slam(f'#{u}-t', c.t0 + .05)
+    step = min(.14, (c.d - .6) / rows)
+    for k in range(rows):
+        js += f'tl.fromTo("#{u}-r{k}",{{opacity:0,x:-20}},{{opacity:1,x:0,duration:.06}},{c.t0 + .35 + k * step:.3f});\n'
+        c.sfx.append((c.t0 + .35 + k * step, 'tick'))
+    return R(h, css=css, js=js, focus=('40% 30%', '45% 55%'), bgc='#c9b088')
+
+
+@tag('robe')
+def s_robe(c, a):
+    mode = (a + [''])[0] or 'sew'
+    u = c.uid
+    if mode == 'sew':
+        h = (bg('lamp') + '<div class="lampg"></div>' + mfig(f'{u}-m', 300, 760, 520, 'mother', 'sit')
+             + '<div class="cloth"></div>')
+        css = ('.lampg{position:absolute;left:640px;top:420px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fff3c0,rgba(255,200,100,0) 70%)}'
+               '.cloth{position:absolute;left:330px;top:1290px;width:460px;height:150px;background:#f6f2ea;border-radius:18px;transform:skewX(-10deg);box-shadow:0 10px 20px rgba(0,0,0,.3)}')
+        js = f'tl.fromTo("#{u}-m-svg-arm",{{rotation:-10,svgOrigin:"200 200"}},{{rotation:10,svgOrigin:"200 200",duration:.32,yoyo:true,repeat:{max(1, int(c.d / .32))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+        th, tj = nametag(c, 0, (a + ['', ''])[1], x=120, top=440)
+        return R(h + th, css=css, js=js + tj, focus=('56% 58%', '50% 40%'), bgc='#a8621f')
+    h = (bg('lamp') + '<div class="tray" id="' + u + '-tr"><div class="fold f1"></div><div class="fold f2"></div><div class="fold f3"></div><div class="git"></div><div class="dj"></div><div class="gr g1"></div><div class="gr g2"></div></div>')
+    css = ('.tray{position:absolute;left:190px;top:700px;width:700px;height:460px;background:#4a2e18;border-radius:14px;box-shadow:0 40px 60px rgba(0,0,0,.6)}'
+           '.fold{position:absolute;left:70px;width:560px;background:#f6f2ea;border-radius:8px;box-shadow:0 6px 0 #d8d2c6}'
+           '.f1{top:60px;height:110px}.f2{top:170px;height:110px}.f3{top:280px;height:110px}'
+           '.git{position:absolute;left:180px;top:40px;width:70px;height:330px;background:#e4ddd0;border:3px solid #c9c1b2;transform:rotate(-28deg);transform-origin:50% 0}'
+           '.dj{position:absolute;left:180px;top:40px;width:22px;height:330px;background:#fff;transform:rotate(-28deg);transform-origin:50% 0}'
+           '.gr{position:absolute;top:220px;width:26px;height:230px;background:#f6f2ea;border:2px solid #d8d2c6;border-radius:6px}.g1{left:330px;transform:rotate(6deg)}.g2{left:370px;height:190px;transform:rotate(-4deg)}')
+    js = f'tl.fromTo("#{u}-tr",{{y:160,opacity:0}},{{y:0,opacity:1,duration:.6,ease:"power3.out"}},{c.t0 + .05:.3f});\n'
+    th, tj = nametag(c, 0, (a + ['', ''])[1], x=120, top=440)
+    return R(h + th, css=css, js=js + tj, focus=('50% 48%',), fx=[('leak', c.t0, min(2.2, c.d))], bgc='#a8621f')
+
+
+@tag('gallows')
+def s_gallows(c, a):
+    u = c.uid
+    h = (bg('cell', 'filter:brightness(.7)') + '<div class="beamw"></div>'
+         + f'<svg id="{u}-rope" viewBox="0 0 200 900" style="position:absolute;left:440px;top:380px;width:200px;height:900px;transform-origin:50% 0">'
+         + '<line x1="100" y1="0" x2="100" y2="620" stroke="#a88a5a" stroke-width="14"/><ellipse cx="100" cy="700" rx="70" ry="90" fill="none" stroke="#a88a5a" stroke-width="14"/></svg>'
+         + f'<div class="trap l" id="{u}-tl"></div><div class="trap r" id="{u}-tr"></div>')
+    t = hit_time(c, .55)
+    css = ('.beamw{position:absolute;left:120px;top:340px;width:840px;height:60px;background:#3a2412;box-shadow:0 20px 30px rgba(0,0,0,.6)}'
+           '.trap{position:absolute;top:1420px;width:300px;height:40px;background:#4a2e18}.trap.l{left:240px;transform-origin:0 50%}.trap.r{left:540px;transform-origin:100% 50%}')
+    js = f'tl.fromTo("#{u}-rope",{{rotation:-4}},{{rotation:4,duration:.6,yoyo:true,repeat:{max(1, int((t - c.t0) / .6))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-tl",{{rotation:0}},{{rotation:80,duration:.2,ease:"power3.in"}},{t:.3f});\n'
+    js += f'tl.fromTo("#{u}-tr",{{rotation:0}},{{rotation:-80,duration:.2,ease:"power3.in"}},{t:.3f});\n'
+    c.sfx += [(t, 'impact'), (t + .05, 'hit')]
+    return R(h, css=css, js=js, focus=('50% 40%',), fx=[('flash', t, .8), ('shake', t, 8, 18)], bgc='#1a1d26')
+
+
+@tag('banquet')
+def s_banquet(c, a):
+    u = c.uid
+    men = ''.join(mfig(f'{u}-m{k}', 20 + k * 210, 820 + (k % 2) * 30, 300, 'suit', 'toast') for k in range(5))
+    h = bg('lamp') + '<div class="lamps"><i></i><i></i><i></i></div>' + men + '<div class="table"></div>'
+    css = ('.lamps i{position:absolute;top:400px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff3c0,rgba(255,200,100,0) 70%)}'
+           '.lamps i:nth-child(1){left:140px}.lamps i:nth-child(2){left:480px}.lamps i:nth-child(3){left:820px}'
+           '.table{position:absolute;left:0;top:1230px;width:1080px;height:120px;background:#f3ead8;box-shadow:0 40px 0 #4a2e18}')
+    t = c.t0 + min(.8, c.d * .4)
+    js = ''
+    for k in range(5):
+        js += f'tl.fromTo("#{u}-m{k}-svg-arm",{{rotation:50,svgOrigin:"205 190"}},{{rotation:0,svgOrigin:"205 190",duration:.3,ease:"back.out(2)"}},{t + k * .05:.3f});\n'
+    c.sfx += [(t + .3, 'tick'), (t + .36, 'tick'), (t + .42, 'tick')]
+    return R(h, css=css, js=js, focus=('50% 50%',), bgc='#a8621f')
+
+
+@tag('dig')
+def s_dig(c, a):
+    u = c.uid
+    dirt = ''.join(f'<i id="{u}-d{k}" style="left:{560 + k * 26}px;top:1300px"></i>' for k in range(8))
+    h = (bg('night') + '<div class="gr"></div>' + f'<div class="pit" id="{u}-pit"></div>'
+         + f'<div class="shv" id="{u}-sh"><div class="hd"></div><div class="bl"></div></div><div class="dirt">{dirt}</div>')
+    css = ('.gr{position:absolute;left:0;top:1260px;width:1080px;height:660px;background:linear-gradient(#3a2a1a,#140c06)}'
+           '.pit{position:absolute;left:300px;top:1290px;width:480px;height:160px;border-radius:50%;background:#050302;transform-origin:50% 50%}'
+           '.shv{position:absolute;left:640px;top:640px;width:30px;height:700px;transform-origin:50% 100%}'
+           '.shv .hd{position:absolute;left:0;top:0;width:30px;height:560px;background:#6a4a2a;border-radius:10px}'
+           '.shv .bl{position:absolute;left:-50px;top:540px;width:130px;height:170px;background:#7a8090;border-radius:0 0 60px 60px}'
+           '.dirt i{position:absolute;width:26px;height:26px;border-radius:50%;background:#5a3a1a}')
+    js = f'tl.fromTo("#{u}-pit",{{scale:.3}},{{scale:1,duration:{c.d:.3f},ease:"power1.out"}},{c.t0:.3f});\n'
+    n = max(1, int(c.d / .7))
+    js += f'tl.fromTo("#{u}-sh",{{rotation:-20}},{{rotation:15,duration:.35,yoyo:true,repeat:{2 * n - 1},ease:"power2.inOut"}},{c.t0:.3f});\n'
+    for k in range(8):
+        js += f'tl.fromTo("#{u}-d{k}",{{x:0,y:0,opacity:1}},{{x:{80 + k * 30},y:{-300 - (k % 3) * 80},opacity:0,duration:.6,ease:"power2.out"}},{c.t0 + .35 + (k % 4) * .1:.3f});\n'
+        if k % 3 == 0:
+            c.sfx.append((c.t0 + .35 + (k % 4) * .1, 'crackle', 0.3))
+    return R(h, css=css, js=js, focus=('50% 70%',), bgc='#060a1c')
