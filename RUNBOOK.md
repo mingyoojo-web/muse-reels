@@ -20,7 +20,8 @@ Work through it top to bottom without asking the user anything. If a step fails,
 - Never download a photo of a real person from the web, and never use movie posters or stills. Real photos come only from the user: the Notion reminder pages or the Drive folder above.
 - Every fact in a script comes from the arc's fact tab (with its source). New facts are searched on the web, checked against the preferred sources in SKILL.md, and added to the fact tab before use. If a fact can't be confirmed, leave it out.
 - Follow SKILL.md (this branch) for structure: 5+ episodes per arc, 기승전결 in every episode, first episode of an arc cuts to black mid-sentence, hook in the first 3 s, next-episode tease at the end.
-- Spanish version is written in Spanish, not translated: voice `ef_dora`, `lang='es-419'`, `speed=0.9`, the `pause` dict from `scripts/ep_ahn_es.py`; every sentence names who acts; each episode repeats who is who (for example "Itō, el líder japonés", "Ahn, el joven coreano que quería la independencia de Corea"); from EP 2 on, line 2 is the `Recuerda:` line with a `cast:` card; silhouette tags use `NAME~ROLE`. Spell names for the voice the way they sound in Spanish (H is silent: write "Jirobumi", "Jarbín").
+- Spanish version is written in Spanish, not translated: voice `ef_dora`, `lang='es-419'`, `speed=0.9` and the `pause` dict of `ES_VOICE` in `hyperframes/hf_sado.py` (a pause after each sentence; `split: 'sentence'` and `min_words: 4` so a short sentence is never said on its own: alone, "Un día." came out as "Zundia"). Every sentence names who acts; each episode repeats who is who (for example "Hirobumi Itō, el líder japonés", "Ahn, el joven coreano que quería la independencia de Corea"); from EP 2 on, line 2 is the `Recuerda:` line with a `cast:` card; tags use `NAME~ROLE`.
+- Spoken names in Spanish (the 5th item of a line; checked with a speech recognizer on 2026-12-16): say Korean names in full ("An Yung-gun", never a bare "An") and never right after the word "a" (write "juzga al coreano An Yung-gun", not "juzga a An"): a short name melts into the words around it ("condena a An a muerte" was heard as "Ana muerte"). Itō is "Hirobumi Ito" (given name first, also in captions and tags). Yeongjo is said as written, "Yeongjo". Harbin is "Jarbín". A native Spanish viewer said the earlier Spanish versions could not be understood; these rules come from that.
 - English version: voice `af_heart`, speed 1.1, as in `scripts/ep_ahn_en.py`.
 - No questions to the user. No posting to Instagram yourself: Muse does that from the site.
 
@@ -33,6 +34,7 @@ pip install --break-system-packages -q kokoro-onnx soundfile cryptography opencv
 ls /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc /usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc
 python3 -c "import sys; sys.path.insert(0,'engine/scripts'); import narrate; narrate.ensure_models()"   # Kokoro models from GitHub releases
 pip install --break-system-packages -q fonttools
+pip install --break-system-packages -q sherpa-onnx num2words   # speech recognizer for the narration check (step 5)
 mkdir -p /home/claude/hf && cd /home/claude/hf && npm install --silent hyperframes@0.10.46 gsap@3.15.0
 npx --prefix /home/claude/hf hyperframes doctor | grep -E "Chrome|FFmpeg"   # both must show ✓
 ```
@@ -85,6 +87,8 @@ cd /home/claude/work/engine/hyperframes
 python3 hfreel.py hf_<slug> en <n>      # narration + HyperFrames project, about 1-2 min; prints total length and shot count
 python3 hfreel.py hf_<slug> es <n>
 ```
+
+Check the narration of every episode, English and Spanish: `python3 asrcheck.py hf_<slug> <lang> <n>` (first run downloads a 640 MB Whisper model from GitHub). It prints what a speech recognizer heard in each line. Rewrite every line marked `CHECK` (spell the name for the voice, avoid a name right after "a", join short sentences), build again and re-check. Numbers heard as digits ("Un día 2.58") are fine.
 
 Before rendering, check every project: `cd /home/claude/hf/build/hf_<slug>_<lang>_<n> && npx --prefix /home/claude/hf hyperframes lint` (0 errors), then
 `npx --prefix /home/claude/hf hyperframes snapshot --at "1,3,5,...,<total-1>"` (one still every 2 s) and Read every contact sheet it prints. Look for text over faces or cut off, empty frames, the wrong person, a figure that does not match the line. Fix the module (or `shots.py`) and build again.

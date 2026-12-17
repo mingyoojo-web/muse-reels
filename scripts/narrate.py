@@ -37,6 +37,7 @@ def line_len(voice_dur):
 
 
 SPLIT = __import__('re').compile(r'(?<=[.!?…:;])\s+')
+SPLIT_SENT = __import__('re').compile(r'(?<=[.!?…])\s+')   # sentence ends only (pause['split'] == 'sentence')
 
 
 def trim(c, sr, thr=0.012):
@@ -55,13 +56,29 @@ def synth(k, text, voice, speed, lang, pause):
     import numpy as np
     if not pause:
         return k.create(text, voice=voice, speed=speed, lang=lang)
-    parts = [x.strip() for x in SPLIT.split(text.strip()) if x.strip()]
+    sp = SPLIT_SENT if pause.get('split') == 'sentence' else SPLIT
+    parts = [x.strip() for x in sp.split(text.strip()) if x.strip()]
+    # merge very short sentences into the next one (or the previous, at the end): said on their own they come out
+    # garbled ("Un día." heard as "Zundia"); checked with a speech recogniser, 2026-12-16
+    minw = int(pause.get('min_words', 0) or 0)
+    if minw:
+        merged = []
+        for p in parts:
+            if merged and len(merged[-1].split()) < minw:
+                merged[-1] = merged[-1] + ' ' + p
+            else:
+                merged.append(p)
+        if len(merged) > 1 and len(merged[-1].split()) < minw:
+            last = merged.pop()
+            merged[-1] = merged[-1] + ' ' + last
+        parts = merged
     out, sr = [], 24000
     for i, part in enumerate(parts):
         a, sr = k.create(part, voice=voice, speed=speed, lang=lang)
         out.append(trim(a, sr))
         if i < len(parts) - 1:
             gap = pause.get(part[-1], pause.get('.', 0.35))
+            gap = gap if isinstance(gap, (int, float)) else 0.35
             out.append(np.zeros(int(gap * sr), dtype=out[-1].dtype))
     return np.concatenate(out), sr
 

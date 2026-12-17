@@ -4,8 +4,10 @@
 # EP 4-5 written 2026-12-16. D## = tab "단종 사실표".
 EN_VOICE = dict(voice='af_heart', lang='en-us', speed=1.1, max_seconds=57.0,
                 pause={'.': 0.3, '?': 0.35, '!': 0.3, ':': 0.22, ';': 0.25, '…': 0.3})
+# Spanish: a real pause after each sentence (viewers asked for audible punctuation), but a sentence under 4 words is
+# never said on its own (it came out garbled: "Un día." heard as "Zundia"), and ':' ';' do not split.
 ES_VOICE = dict(voice='ef_dora', lang='es-419', speed=0.9, max_seconds=72.0,
-                pause={'.': 0.42, '?': 0.5, '!': 0.45, ':': 0.3, ';': 0.32, '…': 0.4})
+                pause={'.': 0.42, '?': 0.5, '!': 0.45, '…': 0.4, 'split': 'sentence', 'min_words': 4})
 
 EN = dict(
     series="True Story: Korea", site_series="True Story Korea", arc="Prince Sado",
@@ -159,7 +161,7 @@ ES = dict(
                  "Corea, mil setecientos sesenta y dos. Un rey le ordena a su propio hijo que muera."),
                 ("El rey se llama [Yeongjo]. El hijo es [el príncipe Sado], de 27 años.", ["S02", "S03", "S04"],
                  ["cast:king|YEONGJO~EL REY|prince|SADO~EL PRÍNCIPE"], False,
-                 "El rey se llama Yong-yo. El hijo es el príncipe Sado, de veintisiete años."),
+                 "El rey se llama Yeongjo. El hijo es el príncipe Sado, de veintisiete años."),
                 ("Sado no es solo el heredero: lleva [13 años] ayudando a gobernar Corea.", ["S05"], ["year:13|AÑOS", "officials:bow|prince"], False,
                  "Sado no es solo el heredero: lleva trece años ayudando a gobernar Corea."),
                 ("Es un día de calor terrible. Sado se arrodilla e [intenta obedecer].", ["S06", "S07"],
@@ -173,9 +175,9 @@ ES = dict(
                 ("El rey ordena que [se lleven al niño].", ["S08"], ["king:point|angry", "drag"], False),
                 ("¿Y quién avisó al rey de que Sado era peligroso? [La propia madre de Sado].", ["S10"],
                  ["screen:LA MADRE DE SADO~|EL REY~"], False),
-                ("Entonces, alguien trae [un arcón de madera para guardar arroz].", ["S11"], ["chest:in"], False),
+                ("Entonces, alguien trae [un arcón de madera para guardar el arroz].", ["S11"], ["chest:in"], False),
                 ("Y el rey Yeongjo le ordena al príncipe Sado que…", ["S11"], ["throne:point"], False,
-                 "Y el rey Yong-yo le ordena al príncipe Sado que"),
+                 "Y el rey Yeongjo le ordena al príncipe Sado que"),
             ],
         ),
         2: dict(
@@ -185,13 +187,13 @@ ES = dict(
                  "La orden del rey a su hijo: entra en el arcón."),
                 ("Recuerda: [Yeongjo] es el rey de Corea. [Sado] es el príncipe, su hijo.", ["S01", "S02"],
                  ["chest:dark!recap", "cast:king|@king|prince|@prince"], False,
-                 "Recuerda: Yong-yo es el rey de Corea. Sado es el príncipe, su hijo."),
+                 "Recuerda: Yeongjo es el rey de Corea. Sado es el príncipe, su hijo."),
                 ("Según se cuenta, las últimas palabras de Sado fueron: [«Padre, sálvame»].", ["S14"],
                  ["prince:adult|kneel|sad", "king:stand|angry"], False,
                  "Según se cuenta, las últimas palabras de Sado fueron: Padre, sálvame."),
                 ("El príncipe Sado entra en el [arcón de arroz].", ["S02", "S11"], ["chest:enter"], False),
                 ("El rey Yeongjo cierra la tapa él mismo, y [le pone candado].", ["S12"], ["chest:lock"], False,
-                 "El rey Yong-yo cierra la tapa él mismo, y le pone candado."),
+                 "El rey Yeongjo cierra la tapa él mismo, y le pone candado."),
                 ("Después, el rey manda [clavar la tapa] y atar el arcón con cuerdas.", ["S12"], ["chest:nails"], False),
                 ("Es la época más calurosa del verano.", ["S06"], ["chest:heat"], False),
                 ("Un día. Dos. Cinco. [Ocho].", ["S13"], ["days:1,2,5,8"], False),
@@ -211,7 +213,7 @@ ES = dict(
                  "Corea, mil setecientos treinta y cinco. El rey, que ya tiene más de cuarenta años, tiene un hijo, y todo el país lo celebra."),
                 ("Recuerda: este niño es [el príncipe Sado]. Su padre, el rey Yeongjo, lo encerrará en un arcón de arroz.", ["S01", "S13"],
                  ["prince:adult|stand|sad|@prince!recap", "king:stand|angry|@king", "chest:closed"], False,
-                 "Recuerda: este niño es el príncipe Sado. Su padre, el rey Yong-yo, lo encerrará en un arcón de arroz."),
+                 "Recuerda: este niño es el príncipe Sado. Su padre, el rey Yeongjo, lo encerrará en un arcón de arroz."),
                 ("El príncipe Sado nace en el [palacio Changgyeong], en Seúl.", ["S03"], ["palace:dawn|PALACIO CHANGGYEONG · SEÚL", "door:lit"], False,
                  "El príncipe Sado nace en el palacio Chan-guiong, en Seúl."),
                 ("Cuando Sado todavía es un bebé, el rey lo nombra [príncipe heredero].", ["S26"],
@@ -220,7 +222,7 @@ ES = dict(
                  ["book:孝經|Clásico de la piedad filial", "prince:child|hol", "officials:stand|king"], False),
                 ("Pero el rey Yeongjo tiene muy mal carácter, y [regaña a su hijo] una y otra vez.", ["S28"],
                  ["king:shout|angry!flash", "prince:child|kneel|sad", "king:shout|angry!flash"], False,
-                 "Pero el rey Yong-yo tiene muy mal carácter, y regaña a su hijo una y otra vez."),
+                 "Pero el rey Yeongjo tiene muy mal carácter, y regaña a su hijo una y otra vez."),
                 ("La esposa de Sado escribió después: cuando tronaba, el niño temía [otro regaño].", ["S17", "S20"],
                  ["memoir", "storm", "door:storm"], False),
                 ("A los 14 años, el príncipe Sado empieza a [gobernar Corea] en nombre de su padre.", ["S05"],
@@ -239,7 +241,7 @@ ES = dict(
                  "Corea, mil setecientos cincuenta y siete. Según su propia esposa, el príncipe heredero empieza a matar."),
                 ("Recuerda: [Sado] es el príncipe. Sado creció con miedo a su padre, [el rey Yeongjo].", ["S17", "S28"],
                  ["king:shout|angry!recap", "cast:king|@king|prince|@prince"], False,
-                 "Recuerda: Sado es el príncipe. Sado creció con miedo a su padre, el rey Yong-yo."),
+                 "Recuerda: Sado es el príncipe. Sado creció con miedo a su padre, el rey Yeongjo."),
                 ("La esposa de Sado escribió que las víctimas eran [sirvientes del palacio].", ["S15"], ["memoir", "duo:nain|eunuch"], False),
                 ("Además, Sado no soportaba vestirse: [quemaba un traje tras otro].", ["S16"], ["prince:adult|stand|sad", "burn"], False),
                 ("Su esposa decía que Sado no era una persona, [sino dos].", ["S20"], ["split"], False),
@@ -261,7 +263,7 @@ ES = dict(
                 ("El niño que suplicó por la vida de su padre ahora es [el rey de Corea].", ["S08", "S09"], ["boy", "who:jeongjo||||throne"], True),
                 ("Recuerda: el rey Yeongjo encerró a su hijo, [el príncipe Sado], en un arcón, hasta la muerte.", ["S01", "S02", "S13"],
                  ["chest:closed!recap", "king:point|angry|@king", "prince:adult|kneel|sad|@prince"], False,
-                 "Recuerda: el rey Yong-yo encerró a su hijo, el príncipe Sado, en un arcón, hasta la muerte."),
+                 "Recuerda: el rey Yeongjo encerró a su hijo, el príncipe Sado, en un arcón, hasta la muerte."),
                 ("En 1776, el hijo de Sado llega al trono. Es [el rey Jeongjo].", ["S09", "S22"], ["year:1776", "who:jeongjo|||@jeongjo|throne"], False,
                  "En mil setecientos setenta y seis, el hijo de Sado llega al trono. Es el rey Chong-yo."),
                 ("El primer día, Jeongjo declara: [«Soy el hijo del príncipe Sado»].", ["S22"], ["officials:bow", "who:jeongjo|shout|angry||throne!flash"], False,
@@ -275,7 +277,7 @@ ES = dict(
                  "Seis años después, Chong-yo lleva allí a su madre, que cumple sesenta años, en un gran desfile."),
                 ("El viaje dura [ocho días]. Los mismos que Sado pasó en el arcón.", ["S24", "S13"], ["year:8|DÍAS", "chest:dark"], False),
                 ("¿Por qué Yeongjo mató a su hijo Sado? Los historiadores [no se ponen de acuerdo].", ["S25"], ["throne:order", "split"], False,
-                 "¿Por qué Yong-yo mató a su hijo Sado? Los historiadores no se ponen de acuerdo."),
+                 "¿Por qué Yeongjo mató a su hijo Sado? Los historiadores no se ponen de acuerdo."),
                 ("La película [The Throne], de 2015, cuenta la historia de Sado.", ["SM01"],
                  ["movie:THE THRONE|2015 · SONG KANG-HO|CON YOO AH-IN"], False,
                  "La película de Troun, de dos mil quince, cuenta la historia de Sado."),

@@ -8,6 +8,7 @@ HTML + GSAP with headless Chrome and FFmpeg. Narration is our Kokoro voice (`../
 - `hfreel.py`: the engine. `python3 hfreel.py <episode module> <en|es> <n>` narrates (cached) and writes the project to
   `/home/claude/hf/build/<module>_<lang>_<n>/`; `--render` also lints, renders and writes the final file to `/home/claude/hf/final/`.
   From Python: `hfreel.Episode('hf_sado', 'en', 4).render()` renders an already built project (about 6-7 min each here).
+- `asrcheck.py`: checks the narration with a free speech recognizer (Whisper small via sherpa-onnx, from GitHub): `python3 asrcheck.py <module> <lang> <n>` prints what it heard per line and marks lines to rewrite with CHECK.
 - `shots.py`: the shot library (tags below). `hfcore.py`: shared look (registry light leak and flash, paper grain, tags).
 - `joseon.py`: Joseon figures and backgrounds. `modern.py`: 1909-1910 figures (faceless: real people of that era have photos).
 - `hf_ahn.py`, `hf_sado.py`, `hf_danjong.py`: episode modules (EN and ES dicts). New arcs get `hf_<slug>.py` in the same shape.

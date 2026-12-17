@@ -72,11 +72,16 @@ def get_voice(cfg, n, ep, tag):
     lines = [(l[0], l[1], [], l[3]) + ((l[4],) if len(l) > 4 else ()) for l in ep['lines']]
     want = [narrate.spoken(l) for l in lines]
     mp = os.path.join(out, 'voice.json')
+    key = json.dumps(cfg['voice'], sort_keys=True, ensure_ascii=False)
     if os.path.exists(mp):
         man = json.load(open(mp))
-        if [x['text'] for x in man['lines']] == want and all(os.path.exists(x['file']) for x in man['lines']):
+        if ([x['text'] for x in man['lines']] == want and man.get('cfg') == key
+                and all(os.path.exists(x['file']) for x in man['lines'])):
             return man
-    return narrate.narrate(n, {n: dict(lines=lines)}, cfg['voice'], out)
+    man = narrate.narrate(n, {n: dict(lines=lines)}, cfg['voice'], out)
+    man['cfg'] = key   # a new voice setting means a new narration
+    json.dump(man, open(mp, 'w'), ensure_ascii=False, indent=1)
+    return man
 
 
 def words_with_times(cap, segs):
@@ -268,7 +273,7 @@ class Episode:
                 js += f'tl.set("#{p}-s{k}",{{visibility:"visible"}},{t0:.3f});\n'
                 self.sfx.append((ln['start'] + t0, 'tick'))
             # effects
-            fx = list(r['fx'])
+            fx = list(r['fx']) if var == 0 else [f for f in r['fx'] if f[0] != 'flash']   # one flash per action, not per angle
             ht = c.hit if c.hit is not None else t0 + min(0.35, c.d * 0.3)
             if 'flash' in mods:
                 fx.append(('flash', ht, .8))
