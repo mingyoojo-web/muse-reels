@@ -14,17 +14,32 @@ b64 = lambda b: base64.b64encode(b).decode()
 OAEP = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
 TARGET_MB = 20  # well under GitHub's 100 MB file limit and quick to download
 
+def probe(src):
+    out = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
+                                              'format=duration,size:stream=codec_type,codec_name,width,height',
+                                              '-of', 'json', src]))
+    streams = {s['codec_type']: s for s in out['streams']}
+    return float(out['format']['duration']), int(out['format']['size']), streams
+
+
 def shrink(src, dst):
-    """Re-encode for upload in one pass: 1080x1920 30fps H.264 + AAC, moov at front,
-    bitrate picked so the file lands near TARGET_MB (capped at 4.5 Mbps)."""
-    dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
-                                         '-of', 'csv=p=0', src]).decode())
+    """Prepare a file for upload. A file that is already H.264 + AAC, 1080x1920 and at most TARGET_MB
+    is only remuxed (moov moved to the front), so the picture is not encoded a second time.
+    Anything else is re-encoded once: 1080x1920 H.264 + AAC, bitrate picked to land near TARGET_MB
+    (capped at 4.5 Mbps). Returns a short note for the log."""
+    dur, size, st = probe(src)
+    v, au = st.get('video', {}), st.get('audio', {})
+    if (size <= TARGET_MB * 1024 * 1024 and v.get('codec_name') == 'h264' and au.get('codec_name') == 'aac'
+            and (v.get('width'), v.get('height')) == (1080, 1920)):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-c', 'copy', '-movflags', '+faststart', dst], check=True)
+        return 'copied, no re-encode'
     kbps = int(min(4500, TARGET_MB * 8 * 1024 / dur - 128))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-c:v', 'libx264', '-preset', 'veryfast',
                     '-b:v', f'{kbps}k', '-maxrate', f'{int(kbps * 1.4)}k', '-bufsize', f'{kbps * 2}k',
+                    '-vf', 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2',
                     '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', dst],
                    check=True)
-    return kbps
+    return f're-encoded at {kbps} kbps'
 
 def main():
     ap = argparse.ArgumentParser()
@@ -40,7 +55,7 @@ def main():
     tmp = tempfile.mkdtemp()
     for it in items:
         small = os.path.join(tmp, 'small.mp4')
-        kbps = shrink(it['video'], small)
+        how = shrink(it['video'], small)
         data = open(small, 'rb').read()
         vkey, viv = AESGCM.generate_key(256), os.urandom(12)
         vname = 'v/' + secrets.token_hex(16) + '.bin'
@@ -61,7 +76,7 @@ def main():
         index['entries'] = [x for x in index['entries'] if x.get('id') != key]
         index['entries'].append(dict(id=key,
                                      d=it['date'], e=ename, v=vname, k=b64(pub.encrypt(ekey, OAEP))))
-        print(f"added {fname}: {len(data)/1e6:.1f} MB ({kbps} kbps)")
+        print(f"added {fname}: {len(data)/1e6:.1f} MB ({how})")
     # retention: drop entries older than keep-days, and any file no entry uses
     cutoff = (dt.date.today() - dt.timedelta(days=a.keep_days)).isoformat()
     index['entries'] = [x for x in index['entries'] if x['d'] >= cutoff]
