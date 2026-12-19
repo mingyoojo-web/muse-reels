@@ -2,7 +2,8 @@
 
 Usage: python3 publish_site.py SITE_DIR PUBKEY.pem ITEMS.json [--keep-days 5]
 ITEMS.json: [{"date":"2026-12-16","series":"True Story Korea","arc":"Ahn Jung-geun","ep":4,"lang":"EN",
-  "title":"...","caption":"...","hashtags":"#...","video":"/path/x.mp4"}, ...]
+  "title":"...","caption":"...","hashtags":"#...","next":"Next: ...","video":"/path/x.mp4"}, ...]
+  The post text is caption, hashtags and next, in that order, each after a blank line.
 Only the public key is needed: each video and each entry gets its own random AES key,
 which is wrapped with RSA-OAEP. index.json keeps only dates and file names in the clear.
 Every run also adds one encrypted history record (h/*.bin: date, series, arc, story, ep, lang, title per video, no video),
@@ -80,6 +81,13 @@ def main():
     tmp = tempfile.mkdtemp()
     records = [dict(date=it['date'], series=it['series'], arc=it.get('arc', ''), story=story_of(it), ep=it['ep'],
                     lang=str(it['lang']).upper(), title=it.get('title', '')) for it in items]
+    for it in items:   # the post text order (2026-12-19): caption (story + Watch + Sources), hashtags, Next
+        tags = it.get('hashtags', '').split()
+        first = '#HistoriaRealCorea' if 'Historia' in it['series'] else '#TrueStoryKorea'
+        if not (5 <= len(tags) <= 8) or (tags and tags[0] != first):
+            print(f"WARNING {it['series']} Ep {it['ep']}: hashtags should be 5 to 8, {first} first: {' '.join(tags)}")
+        if not it.get('next') and not a.history_only:
+            print(f"WARNING {it['series']} Ep {it['ep']}: no 'next' (the Next:/Próximo: line that ends the post)")
     for it in ([] if a.history_only else items):
         small = os.path.join(tmp, 'small.mp4')
         how = shrink(it['video'], small)
@@ -92,7 +100,7 @@ def main():
         fname = f"{it['series']}{' ' + arc if arc else ''} Ep {it['ep']} {it['lang']}.mp4"
         entry = dict(date=it['date'], series=it['series'], arc=arc, story=story_of(it), ep=it['ep'], lang=it['lang'],
                      title=it.get('title', ''), caption=it.get('caption', ''),
-                     hashtags=it.get('hashtags', ''), filename=fname,
+                     hashtags=it.get('hashtags', ''), next=it.get('next', ''), filename=fname,
                      video=dict(f=vname, k=b64(vkey), iv=b64(viv), size=len(data),
                                 sha256=hashlib.sha256(data).hexdigest()))
         ekey, eiv = AESGCM.generate_key(256), os.urandom(12)

@@ -7,8 +7,9 @@ Usage:
     the final file to $HF_FINAL (default /home/claude/hf/final): "<site series> <arc> Ep <n>.mp4", H.264/AAC, -14 LUFS.
 
 Episode module (see hf_sado.py, hf_ahn.py): EN and ES dicts with series, site_series, arc, label, voice, words, cast and
-episodes {n: dict(title, next=("EP n+1", "title"), lines=[...], cut=False, heartbeat=(i, j))}.
+episodes {n: dict(title, next=("EP n+1", "title"), slots=[1, 2, 3, ...], lines=[...], cut=False, heartbeat=(i, j))}.
 Line: (caption with [highlight], fact ids, [shot tags], hook?, narration if different). Shot tags: see shots.py.
+slots: the 8-slot script structure, one number per line (script8.py; checked before narration).
 """
 import html, importlib, json, os, re, shutil, subprocess, sys
 import numpy as np
@@ -24,6 +25,7 @@ import narrate
 import hfcore as C
 from hfcore import esc, W, H
 import shots as S
+import script8
 
 BUILD = os.environ.get('HF_BUILD', '/home/claude/hf/build')
 FINAL = os.environ.get('HF_FINAL', '/home/claude/hf/final')
@@ -127,6 +129,7 @@ class Episode:
         self.proj = os.path.join(BUILD, self.tag)
         self.words = self.cfg.get('words', {})
         self.cast = dict(self.cfg.get('cast', {}), **self.ep.get('cast', {}))
+        script8.enforce(self.cfg, self.ep, lang, n, self.tag)   # the 8-slot script rules (../SCRIPT_PROMPT.md)
         man = get_voice(self.cfg, n, self.ep, self.tag)
         lead, tail, minl = man['lead'], man['tail'], man['min_line']
         self.lines, t = [], 0.0

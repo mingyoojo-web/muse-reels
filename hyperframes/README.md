@@ -29,9 +29,13 @@ HTML + GSAP with headless Chrome and FFmpeg. Narration is our Kokoro voice (`../
 EN = dict(series="True Story: Korea", site_series="True Story Korea", arc="Prince Sado", label="TRUE STORY: KOREA · EP {n}",
           voice=EN_VOICE, words=dict(next="NEXT EPISODE", recap="LAST TIME", watch="WATCH IT", day="DAY", memoir="..."),
           cast=dict(king=("KING YEONGJO", "HIS FATHER")),
-          episodes={4: dict(title="...", next=("EP 5", "..."), lines=[...], cut=False, heartbeat=(i, j), hold={line: seconds})})
+          episodes={4: dict(title="...", next=("EP 5", "..."), slots=[1, 2, 3, 3, 4, 5, 5, 6, 7, 8], lines=[...], cut=False,
+                           heartbeat=(i, j), hold={line: seconds})})
 line = (caption with [highlight], [fact ids], [shot tags], hook?, narration if different)
 ```
+`slots` (from 2026-12-19, required for new episodes): the 8-slot script of `../SCRIPT_PROMPT.md`, one number per line, in order, all
+eight used (1 hook, 2 question, 3 background or recap, 4 turn, 5 events, 6 second turn, 7 answer, 8 next-episode tease).
+`script8.py` checks it (also run by `hfreel.py` before narration) and prints the labelled and final script.
 `cut=True` on EP 1 of an arc: the last line stops mid-sentence and cuts to black. `site_arc` on an episode overrides the arc name
 used for the site and the file name. ES: `ES = dict(...)` with the same keys in Spanish.
 
@@ -70,7 +74,7 @@ stamp + light leak; put it on the first shot of the recap line), `!sepia`, `!clo
 | `year` | big text \| small text | year or number slam |
 | `stamp` | text | red stamp on paper |
 | `route` | place A \| place B \| `north` or `south` | line drawn between two places (north/south: A to B in that direction, above the captions) |
-| `movie` | TITLE \| sub \| also | film card (text only, never posters) |
+| `movie` | TITLE \| sub \| also | film card (text only, never posters). Not used since 2026-12-19: films go in the post caption only |
 | `court` | stand, speak, sentence \| tag | 1910 Japanese courtroom, three judges, the accused from behind |
 | `prison` | write, empty \| tag | cell with bars, the prisoner writing with a brush |
 | `visitors` | tag | guards bringing paper and brushes through the bars |
