@@ -4,7 +4,11 @@ Usage: python3 publish_site.py SITE_DIR PUBKEY.pem ITEMS.json [--keep-days 5]
 ITEMS.json: [{"date":"2026-12-16","series":"True Story Korea","arc":"Ahn Jung-geun","ep":4,"lang":"EN",
   "title":"...","caption":"...","hashtags":"#...","video":"/path/x.mp4"}, ...]
 Only the public key is needed: each video and each entry gets its own random AES key,
-which is wrapped with RSA-OAEP. index.json keeps only dates and file names in the clear."""
+which is wrapped with RSA-OAEP. index.json keeps only dates and file names in the clear.
+Every run also adds one encrypted history record (h/*.bin: date, series, arc, story, ep, lang, title per video, no video),
+which retention never drops: the site's dashboard counts what was made per day, language and story from these.
+An item may carry "story" (the person's Korean name, e.g. 박열); without it the story comes from STORY_OF[arc].
+--history-only adds only the history record (items without "video"), e.g. to backfill."""
 import argparse, base64, datetime as dt, hashlib, json, os, secrets, subprocess, sys, tempfile
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import padding
@@ -13,6 +17,26 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 b64 = lambda b: base64.b64encode(b).decode()
 OAEP = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
 TARGET_MB = 20  # well under GitHub's 100 MB file limit and quick to download
+STORY_OF = {'ahn jung-geun': '안중근', 'prince sado': '사도세자', 'principe sado': '사도세자', 'príncipe sado': '사도세자',
+            'king danjong': '단종', 'rey danjong': '단종', 'park yeol': '박열'}
+
+
+def story_of(it):
+    return it.get('story') or STORY_OF.get(it.get('arc', '').strip().lower()) or it.get('arc', '')
+
+
+def add_history(site, pub, index, records):
+    """One encrypted history record per run; never removed by retention."""
+    if not records:
+        return
+    os.makedirs(os.path.join(site, 'h'), exist_ok=True)
+    key, iv = AESGCM.generate_key(256), os.urandom(12)
+    name = 'h/' + secrets.token_hex(16) + '.bin'
+    body = dict(v=1, made=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), items=records)
+    with open(os.path.join(site, name), 'wb') as f:
+        f.write(iv + AESGCM(key).encrypt(iv, json.dumps(body, ensure_ascii=False).encode(), None))
+    index.setdefault('history', []).append(dict(d=max(r['date'] for r in records), h=name, k=b64(pub.encrypt(key, OAEP))))
+    print(f'history: {len(records)} videos in {name}')
 
 def probe(src):
     out = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
@@ -45,6 +69,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('site'); ap.add_argument('pubkey'); ap.add_argument('items')
     ap.add_argument('--keep-days', type=int, default=5)
+    ap.add_argument('--history-only', action='store_true', help='only add a history record (items need no video)')
     a = ap.parse_args()
     pub = serialization.load_pem_public_key(open(a.pubkey, 'rb').read())
     os.makedirs(os.path.join(a.site, 'v'), exist_ok=True)
@@ -53,7 +78,9 @@ def main():
     index = json.load(open(idx_path)) if os.path.exists(idx_path) else {'v': 1, 'entries': []}
     items = json.load(open(a.items))
     tmp = tempfile.mkdtemp()
-    for it in items:
+    records = [dict(date=it['date'], series=it['series'], arc=it.get('arc', ''), story=story_of(it), ep=it['ep'],
+                    lang=str(it['lang']).upper(), title=it.get('title', '')) for it in items]
+    for it in ([] if a.history_only else items):
         small = os.path.join(tmp, 'small.mp4')
         how = shrink(it['video'], small)
         data = open(small, 'rb').read()
@@ -63,7 +90,7 @@ def main():
             f.write(AESGCM(vkey).encrypt(viv, data, None))
         arc = it.get('arc', '')
         fname = f"{it['series']}{' ' + arc if arc else ''} Ep {it['ep']} {it['lang']}.mp4"
-        entry = dict(date=it['date'], series=it['series'], arc=arc, ep=it['ep'], lang=it['lang'],
+        entry = dict(date=it['date'], series=it['series'], arc=arc, story=story_of(it), ep=it['ep'], lang=it['lang'],
                      title=it.get('title', ''), caption=it.get('caption', ''),
                      hashtags=it.get('hashtags', ''), filename=fname,
                      video=dict(f=vname, k=b64(vkey), iv=b64(viv), size=len(data),
@@ -77,6 +104,7 @@ def main():
         index['entries'].append(dict(id=key,
                                      d=it['date'], e=ename, v=vname, k=b64(pub.encrypt(ekey, OAEP))))
         print(f"added {fname}: {len(data)/1e6:.1f} MB ({how})")
+    add_history(a.site, pub, index, records)
     # retention: drop entries older than keep-days, and any file no entry uses
     cutoff = (dt.date.today() - dt.timedelta(days=a.keep_days)).isoformat()
     index['entries'] = [x for x in index['entries'] if x['d'] >= cutoff]
