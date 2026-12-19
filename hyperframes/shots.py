@@ -1021,3 +1021,136 @@ def s_mace(c, a):
     js += f'tl.fromTo("#{u}-mc",{{rotation:50}},{{rotation:-14,duration:{c.d * .85:.3f},ease:"power2.inOut"}},{c.t0:.3f});\n'
     js += f'tl.fromTo("#{u}-s-svg-arm",{{rotation:60,svgOrigin:"205 205"}},{{rotation:0,svgOrigin:"205 205",duration:{c.d * .8:.3f},ease:"power2.out"}},{c.t0:.3f});\n'
     return R(h, css='.gt-roof{width:1200px}', js=js, focus=('46% 30%', '28% 52%'), bgc='#060a1c')
+
+
+# ---- 1919-1926 (Park Yeol and Kaneko Fumiko arc) ------------------------------------------------------
+@tag('quake')
+def s_quake(c, a):
+    """Tokyo skyline at night: the ground shakes, two buildings fall, smoke rises over the fire glow. quake:label."""
+    label = (a + [''])[0]
+    u = c.uid
+    blds = ''
+    for k in range(9):
+        x, w, hgt = -40 + k * 128, 112 + (k * 37) % 60, 300 + (k * 97) % 330
+        roof = ('<i class="qr"></i>' if k % 3 == 1 else '')
+        blds += f'<div class="qb" id="{u}-b{k}" style="left:{x}px;top:{1320 - hgt}px;width:{w}px;height:{hgt}px">{roof}</div>'
+    smoke = ''.join(f'<div class="qs" id="{u}-s{k}" style="left:{60 + k * 150}px;top:{900 + (k % 3) * 60}px;width:{220 + (k % 2) * 80}px;height:{220 + (k % 2) * 80}px"></div>'
+                    for k in range(7))
+    h = ('<div style="position:absolute;inset:-6%;background:linear-gradient(#0a0204 0%,#3a0c06 45%,#a8380e 78%,#f07a1a 100%)"></div>'
+         f'<div class="qg" id="{u}-g"></div>{smoke}<div class="qk" id="{u}-k">{blds}</div><div class="qf"></div>')
+    if label:
+        h += pill_html(f'{u}-lb', label, 420)
+    t = hit_time(c, .3)
+    css = ('.qb{position:absolute;background:#07070a;transform-origin:50% 100%;'
+           'background-image:repeating-linear-gradient(transparent 0 26px,#07070a 26px 52px),'
+           'repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,190,90,.55) 18px 30px,transparent 30px 40px)}'
+           '.qr{position:absolute;left:-26px;top:-46px;width:calc(100% + 52px);height:50px;background:#07070a;clip-path:polygon(0 100%,18% 0,82% 0,100% 100%)}'
+           '.qs{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(40,30,30,.85),rgba(40,30,30,0) 70%);filter:blur(6px)}'
+           '.qg{position:absolute;left:-100px;top:1100px;width:1280px;height:500px;background:radial-gradient(ellipse at 50% 60%,rgba(255,150,40,.9),rgba(255,90,20,0) 70%)}'
+           '.qf{position:absolute;left:0;top:1310px;width:1080px;height:700px;background:#050506}')
+    js = f'tl.fromTo("#{u}-k",{{x:-14}},{{x:14,duration:.05,yoyo:true,repeat:{max(6, int((c.d - (t - c.t0)) / .05) // 2 * 2 + 1)},ease:"none"}},{t:.3f});\n'
+    for k, rot in ((2, -16), (6, 19)):
+        js += f'tl.fromTo("#{u}-b{k}",{{rotation:0,y:0}},{{rotation:{rot},y:260,duration:1.1,ease:"power2.in"}},{t + .15 + k * .05:.3f});\n'
+    for k in range(7):
+        js += f'tl.fromTo("#{u}-s{k}",{{y:0,scale:.6,opacity:0}},{{y:-520,scale:1.8,opacity:.9,duration:{max(1.2, c.d):.3f},ease:"power1.out"}},{c.t0 + k * .08:.3f});\n'
+    js += f'tl.fromTo("#{u}-g",{{opacity:.55}},{{opacity:1,duration:.18,yoyo:true,repeat:{max(3, int(c.d / .18))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    if label:
+        js += pop(f'#{u}-lb', c.t0 + .25)
+    c.sfx += [(t, 'impact'), (t, 'crackle', 1.8), (t + .3, 'thump')]
+    return R(h, css=css, js=js, focus=('50% 55%', '30% 60%'), fx=[('shake', t, 12, 20), ('flash', t, .5)], bgc='#3a0c06')
+
+
+@tag('arrest')
+def s_arrest(c, a):
+    """Night street: two policemen lead away a man and a woman. arrest:tag man|tag woman."""
+    t1, t2 = ((a + ['', ''])[:2])
+    u = c.uid
+    h = (bg('night') + '<div class="ar-post"></div><div class="ar-lamp"></div><div class="ar-gr"></div>'
+         + f'<div id="{u}-grp" style="position:absolute;inset:0">'
+         + mfig(f'{u}-g0', 0, 760, 300, 'guard') + mfig(f'{u}-m', 250, 780, 300, 'prisoner')
+         + mfig(f'{u}-w', 480, 800, 290, 'mother') + mfig(f'{u}-g1', 740, 760, 300, 'guard') + '</div>')
+    css = ('.ar-post{position:absolute;left:900px;top:420px;width:16px;height:900px;background:#0a0a0e}'
+           '.ar-lamp{position:absolute;left:850px;top:380px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff3c0,rgba(255,210,120,0) 70%)}'
+           '.ar-gr{position:absolute;left:0;top:1340px;width:1080px;height:600px;background:#08090e}')
+    js = f'tl.fromTo("#{u}-grp",{{x:90}},{{x:-90,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    for k, sel in enumerate(('g0', 'm', 'w', 'g1')):
+        js += f'tl.fromTo("#{u}-{sel}",{{y:0}},{{y:-10,duration:.28,yoyo:true,repeat:{max(1, int(c.d / .28))},ease:"sine.inOut"}},{c.t0 + k * .07:.3f});\n'
+    th1, tj1 = nametag(c, 0, t1, x=120, top=440, at=c.t0 + 0.3)
+    th2, tj2 = nametag(c, 1, t2, right=0, top=560, at=c.t0 + 0.6)
+    c.sfx.append((c.t0 + .1, 'thump'))
+    return R(h + th1 + th2, css=css, js=js + tj1 + tj2, focus=('38% 55%', '58% 58%'), bgc='#060a1c')
+
+
+def _taegukgi(x, y, s=1.0):
+    return (f'<g transform="translate({x} {y}) scale({s})"><rect x="0" y="0" width="90" height="60" fill="#f4f1ea" stroke="#999" stroke-width="1"/>'
+            '<path d="M30 30 A15 15 0 0 1 60 30 A7.5 7.5 0 0 1 45 30 A7.5 7.5 0 0 0 30 30 Z" fill="#c8102e"/>'
+            '<path d="M30 30 A15 15 0 0 0 60 30 A7.5 7.5 0 0 0 45 30 A7.5 7.5 0 0 1 30 30 Z" fill="#003478"/>'
+            '<g fill="#111"><rect x="8" y="8" width="14" height="3" transform="rotate(33 15 10)"/><rect x="68" y="8" width="14" height="3" transform="rotate(-33 75 10)"/>'
+            '<rect x="8" y="49" width="14" height="3" transform="rotate(-33 15 50)"/><rect x="68" y="49" width="14" height="3" transform="rotate(33 75 50)"/></g>'
+            f'<rect x="-6" y="0" width="6" height="200" fill="#5a3a1a"/></g>')
+
+
+@tag('protest')
+def s_protest(c, a):
+    """1919 protest: a crowd in white raises Korean flags and arms (manse). protest:label."""
+    label = (a + [''])[0]
+    u = c.uid
+    flags = ''.join(f'<svg id="{u}-f{k}" viewBox="-10 0 110 210" style="position:absolute;left:{70 + k * 190}px;top:{760 + (k % 2) * 70}px;width:150px;transform-origin:0% 100%">'
+                    f'{_taegukgi(4, 0)}</svg>' for k in range(5))
+    h = (bg('dawn') + flags
+         + f'<div id="{u}-c1" style="position:absolute;left:-40px;top:1060px;width:1160px">{J.crowd(12, 400, 1.15, "", False)}</div>'
+         + f'<div id="{u}-c2" style="position:absolute;left:0;top:1230px;width:1080px">{J.crowd(10, 400, 1.35, "", False)}</div>')
+    if label:
+        h += pill_html(f'{u}-lb', label, 420)
+    js = ''
+    for k in range(5):
+        js += f'tl.fromTo("#{u}-f{k}",{{rotation:-7}},{{rotation:7,duration:.32,yoyo:true,repeat:{max(1, int(c.d / .32))},ease:"sine.inOut"}},{c.t0 + k * .06:.3f});\n'
+    js += f'tl.fromTo("#{u}-c1",{{y:0}},{{y:-22,duration:.3,yoyo:true,repeat:{max(1, int(c.d / .3))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-c2",{{y:0}},{{y:-30,duration:.34,yoyo:true,repeat:{max(1, int(c.d / .34))},ease:"sine.inOut"}},{c.t0 + .1:.3f});\n'
+    if label:
+        js += pop(f'#{u}-lb', c.t0 + .25)
+    c.sfx.append((c.t0 + .15, 'thump'))
+    return R(h, css='', js=js, focus=('50% 55%', '35% 70%'), bgc='#8fb0d0')
+
+
+@tag('room')
+def s_room(c, a):
+    """A lamp-lit Tokyo room: a man and a woman with stacks of printed pages. room:tag man|tag woman."""
+    t1, t2 = ((a + ['', ''])[:2])
+    u = c.uid
+    pages = ''.join(f'<div class="rp" id="{u}-p{k}" style="left:{300 + k * 70}px;top:{1040 - k * 8}px;transform:rotate({(k * 7) % 15 - 7}deg)"><i></i><i></i><i></i></div>' for k in range(5))
+    h = (bg('lamp') + '<div class="rw"></div>' + mfig(f'{u}-m', 60, 720, 320, 'suit') + mfig(f'{u}-w', 700, 740, 300, 'mother')
+         + '<div class="rd"></div>' + pages)
+    css = ('.rw{position:absolute;left:400px;top:400px;width:280px;height:360px;background:#1a2440;border:16px solid #3a2412}'
+           '.rd{position:absolute;left:220px;top:1110px;width:640px;height:60px;background:#5a3a1e;box-shadow:0 160px 0 #2a1808}'
+           '.rp{position:absolute;width:170px;height:220px;background:#f3ead2;box-shadow:0 8px 16px rgba(0,0,0,.4);padding:30px 18px}'
+           '.rp i{display:block;height:12px;margin:14px 0;background:#4a4440;opacity:.5}')
+    js = ''
+    for k in range(5):
+        js += f'tl.fromTo("#{u}-p{k}",{{y:-500,opacity:0}},{{y:0,opacity:1,duration:.3,ease:"power3.out"}},{c.t0 + .1 + k * .12:.3f});\n'
+        c.sfx.append((c.t0 + .35 + k * .12, 'tick'))
+    th1, tj1 = nametag(c, 0, t1, x=120, top=440, at=c.t0 + 0.3)
+    th2, tj2 = nametag(c, 1, t2, right=0, top=560, at=c.t0 + 0.6)
+    return R(h + th1 + th2, css=css, js=js + tj1 + tj2, focus=('30% 55%', '75% 58%'), bgc='#a8621f')
+
+
+@tag('bomb')
+def s_bomb(c, a):
+    """A round bomb on a table, its fuse sparking (no blast)."""
+    u = c.uid
+    sparks = ''.join(f'<i class="bs" id="{u}-k{k}" style="left:{690 + (k * 23) % 60}px;top:{500 + (k * 41) % 50}px"></i>' for k in range(8))
+    h = (bg('ink') + '<div class="bt"></div><div class="bb"><i></i></div><div class="bf"></div>' + sparks
+         + f'<div class="bgw" id="{u}-gw"></div>')
+    css = ('.bt{position:absolute;left:0;top:1120px;width:1080px;height:900px;background:linear-gradient(#3a2414,#140a04)}'
+           '.bb{position:absolute;left:330px;top:640px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a5a64,#141418 55%,#050506)}'
+           '.bb i{position:absolute;left:150px;top:-40px;width:120px;height:70px;background:#26262c;border-radius:10px}'
+           '.bf{position:absolute;left:560px;top:520px;width:170px;height:120px;border:10px solid #c9a46a;border-color:#c9a46a transparent transparent transparent;border-radius:50% 50% 0 0;transform:rotate(18deg)}'
+           '.bs{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff3a0;box-shadow:0 0 18px #ffb030}'
+           '.bgw{position:absolute;left:600px;top:420px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,80,.8),rgba(255,140,40,0) 70%)}')
+    js = f'tl.fromTo("#{u}-gw",{{opacity:.4,scale:.8}},{{opacity:1,scale:1.15,duration:.12,yoyo:true,repeat:{max(3, int(c.d / .12))},ease:"none"}},{c.t0:.3f});\n'
+    for k in range(8):
+        dx, dy = (k * 53) % 120 - 60, -((k * 37) % 90) - 40
+        js += (f'tl.fromTo("#{u}-k{k}",{{x:0,y:0,opacity:1}},{{x:{dx},y:{dy},opacity:0,duration:.35,repeat:{max(1, int(c.d / .35))},ease:"power2.out"}},'
+               f'{c.t0 + k * .04:.3f});\n')
+    c.sfx.append((c.t0 + .05, 'crackle', min(2.5, c.d)))
+    return R(h, css=css, js=js, focus=('52% 40%',), bgc='#101014')
