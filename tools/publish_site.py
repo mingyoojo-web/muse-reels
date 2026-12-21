@@ -19,7 +19,8 @@ b64 = lambda b: base64.b64encode(b).decode()
 OAEP = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
 TARGET_MB = 20  # well under GitHub's 100 MB file limit and quick to download
 STORY_OF = {'ahn jung-geun': '안중근', 'prince sado': '사도세자', 'principe sado': '사도세자', 'príncipe sado': '사도세자',
-            'king danjong': '단종', 'rey danjong': '단종', 'park yeol': '박열'}
+            'king danjong': '단종', 'rey danjong': '단종', 'park yeol': '박열',
+            'admiral yi': '이순신', 'almirante yi': '이순신'}
 
 
 def story_of(it):

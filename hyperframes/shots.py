@@ -806,6 +806,8 @@ CH = dict(
     uncle=dict(role='uncle', hat='gat', beard=True), minister=dict(role='red', hat='samo', beard=True, white=True),
     servant=dict(role='servant', hat='gat'), maid=dict(role='lady', hat='lady'), nain=dict(role='lady', hat='child'), eunuch=dict(role='green', hat='samo'),
     oldking=dict(role='king', hat='ikseon', beard=True), prince2=dict(role='prince', hat='ikseon'),
+    admiral=dict(role='blue', hat='gat', beard=True), chenlin=dict(role='red', hat='samo', beard=True),
+    nephew=dict(role='green', hat='gat'), sailor=dict(role='servant', hat='gat'),
 )
 
 
@@ -830,6 +832,12 @@ def backdrop(name):
                 f'<div style="position:absolute;left:300px;top:780px;width:480px">{J.paper_door(480, 680, True)}</div>'
                 f'<div style="position:absolute;left:-60px;top:520px;width:1200px">{ROOF.format(cls="gt-roof", fill="#0a0d18")}</div>'
                 '<div style="position:absolute;left:0;top:1440px;width:1080px;height:500px;background:#0a0d18"></div>')
+    if name in ('deck', 'deckdawn'):
+        return (bg('dawn' if name == 'deckdawn' else 'dark') + '<div style="position:absolute;left:-60px;top:980px;width:1200px;height:300px;background:linear-gradient(#24486a,#0c1c2c)"></div>'
+                + ''.join(f'<div style="position:absolute;left:{x}px;top:{300 + (x * 7) % 200}px;width:{160 + x % 90}px;height:{160 + x % 90}px;border-radius:50%;'
+                          'background:radial-gradient(circle,rgba(60,50,50,.55),rgba(60,50,50,0) 70%)"></div>' for x in (40, 380, 700))
+                + '<div style="position:absolute;left:0;top:1260px;width:1080px;height:700px;background:linear-gradient(#5a3a1e,#22140a)"></div>'
+                '<div style="position:absolute;left:0;top:1240px;width:1080px;height:34px;background:#3a2410"></div>')
     return bg(name or 'dark')
 
 
@@ -1154,3 +1162,154 @@ def s_bomb(c, a):
                f'{c.t0 + k * .04:.3f});\n')
     c.sfx.append((c.t0 + .05, 'crackle', min(2.5, c.d)))
     return R(h, css=css, js=js, focus=('52% 40%',), bgc='#101014')
+
+
+# ---- 1592-1598 sea war (Admiral Yi Sun-sin arc) ---------------------------------------------------------
+def _ship(uid, x, y, w, side='k', fire=False):
+    """A wooden warship in profile. side k: Joseon panokseon (red and blue flags); j: Japanese ship with one square sail."""
+    if side == 'k':
+        body = ('<path d="M10 150 L290 150 L260 200 L40 200 Z" fill="#4a2c14"/><rect x="40" y="110" width="220" height="42" fill="#6a4020"/>'
+                '<rect x="90" y="70" width="120" height="42" fill="#7a4a24"/><path d="M80 70 L150 46 L220 70 Z" fill="#2a1a0c"/>'
+                '<rect x="148" y="-10" width="6" height="60" fill="#2a1a0c"/><path d="M154 -10 L200 4 L154 18 Z" fill="#c0201a"/>'
+                '<rect x="66" y="40" width="5" height="72" fill="#2a1a0c"/><path d="M71 40 L104 50 L71 60 Z" fill="#1f3f7a"/>'
+                + ''.join(f'<circle cx="{70 + k * 40}" cy="131" r="7" fill="#1a0e06"/>' for k in range(5)))
+    else:
+        body = ('<path d="M20 160 L280 160 L250 200 L50 200 Z" fill="#2a1a10"/><rect x="60" y="126" width="180" height="36" fill="#3a2618"/>'
+                '<rect x="147" y="-20" width="7" height="150" fill="#1a100a"/><rect x="95" y="0" width="112" height="104" fill="#e8e0cc" stroke="#1a100a" stroke-width="4"/>'
+                '<circle cx="151" cy="52" r="20" fill="none" stroke="#1a100a" stroke-width="5"/>')
+    flames = ''
+    if fire:
+        flames = ''.join(f'<path class="fl" d="M{x0} 160 Q{x0 - 22} 100 {x0 + 4} 60 Q{x0 + 30} 110 {x0 + 24} 160 Z" fill="#ff8a1a"/>'
+                         f'<path class="fl" d="M{x0 + 6} 160 Q{x0 - 6} 120 {x0 + 8} 92 Q{x0 + 22} 124 {x0 + 18} 160 Z" fill="#ffe07a"/>' for x0 in (80, 150, 220))
+    return f'<svg id="{uid}" viewBox="0 -30 300 240" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;overflow:visible">{body}{flames}</svg>'
+
+
+@tag('sea')
+def s_sea(c, a):
+    """sea:mode|label - ships on the sea. night (two fleets meet in the dark), fire (cannons, burning enemy ships),
+    chase (enemy ships flee right, Joseon ships follow), calm (Joseon fleet at sea, day)."""
+    mode, label = ((a + ['', ''])[:2])
+    mode = mode or 'night'
+    u = c.uid
+    sky = {'night': 'night', 'fire': 'blood', 'chase': 'dawn', 'calm': 'dawn'}.get(mode, 'night')
+    h = bg(sky) + (f'<div class="sm" id="{u}-mo"></div>' if mode == 'night' else '')
+    smoke = ''.join(f'<div class="ssk" id="{u}-k{k}" style="left:{40 + k * 170}px;top:{480 + (k % 3) * 60}px"></div>' for k in range(6)) if mode in ('fire', 'chase') else ''
+    h += smoke + f'<div class="sw" id="{u}-w"></div>'
+    ships = ''
+    if mode == 'calm':
+        for k in range(5):
+            ships += _ship(f'{u}-s{k}', -40 + k * 230, 690 + (k % 2) * 90, 300)
+    elif mode == 'chase':
+        ships += f'<div id="{u}-jg" style="position:absolute;inset:0">' + ''.join(_ship(f'{u}-j{k}', 600 + k * 160, 650 + (k % 2) * 80, 250, 'j') for k in range(3)) + '</div>'
+        ships += f'<div id="{u}-kg" style="position:absolute;inset:0">' + ''.join(_ship(f'{u}-s{k}', -60 + k * 200, 720 + (k % 2) * 90, 300) for k in range(3)) + '</div>'
+    else:
+        fire = mode == 'fire'
+        ships += ''.join(_ship(f'{u}-j{k}', 560 + k * 180, 640 + (k % 2) * 70, 250, 'j', fire) for k in range(3))
+        ships += ''.join(_ship(f'{u}-s{k}', -80 + k * 220, 720 + (k % 2) * 80, 300) for k in range(3))
+    flashes = ''.join(f'<div class="sfl" id="{u}-f{k}" style="left:{220 + k * 200}px;top:{830 + (k % 2) * 80}px"></div>' for k in range(3)) if mode in ('fire', 'night', 'chase') else ''
+    h += ships + flashes + '<div class="sw2"></div>'
+    if label:
+        h += pill_html(f'{u}-lb', label, 420)
+    css = ('.sm{position:absolute;left:720px;top:330px;width:150px;height:150px;border-radius:50%;background:#e8eef8;box-shadow:0 0 70px #9fb8e0}'
+           '.sw{position:absolute;left:-200px;top:830px;width:1480px;height:950px;background:repeating-linear-gradient(170deg,#1c3a5a 0 30px,#16304c 30px 60px)}'
+           '.sw2{position:absolute;left:0;top:1250px;width:1080px;height:700px;background:linear-gradient(rgba(10,24,40,.2),#081420)}'
+           '.ssk{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(50,40,40,.8),rgba(50,40,40,0) 70%);filter:blur(4px)}'
+           '.sfl{position:absolute;width:150px;height:150px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff6c0,#ffb030 40%,rgba(255,120,20,0) 70%)}')
+    js = f'tl.fromTo("#{u}-w",{{x:0}},{{x:-160,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    for k in range(6):
+        js += f'tl.fromTo("#{u}-s{k}",{{y:0}},{{y:-14,duration:.7,yoyo:true,repeat:{max(1, int(c.d / .7))},ease:"sine.inOut"}},{c.t0 + k * .15:.3f});\n' if f'{u}-s{k}"' in h else ''
+        js += f'tl.fromTo("#{u}-j{k}",{{y:0}},{{y:-12,duration:.8,yoyo:true,repeat:{max(1, int(c.d / .8))},ease:"sine.inOut"}},{c.t0 + k * .2:.3f});\n' if f'{u}-j{k}"' in h else ''
+        if smoke:
+            js += f'tl.fromTo("#{u}-k{k}",{{y:0,scale:.7,opacity:.3}},{{y:-360,scale:1.7,opacity:.9,duration:{max(1.2, c.d):.3f},ease:"power1.out"}},{c.t0 + k * .1:.3f});\n'
+    if mode == 'chase':
+        js += f'tl.fromTo("#{u}-jg",{{x:0}},{{x:260,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+        js += f'tl.fromTo("#{u}-kg",{{x:-120}},{{x:220,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    if mode == 'fire':
+        js += f'tl.fromTo("[id^=\'{u}-j\'] .fl",{{scaleY:.8,transformOrigin:"50% 100%"}},{{scaleY:1.2,duration:.12,yoyo:true,repeat:{max(3, int(c.d / .12))},ease:"none"}},{c.t0:.3f});\n'
+    t = hit_time(c, .3)
+    if flashes:
+        for k in range(3):
+            tk = c.t0 + .2 + k * max(.3, c.d / 4)
+            js += f'tl.fromTo("#{u}-f{k}",{{opacity:1,scale:.4}},{{opacity:0,scale:1.6,duration:.35,ease:"power2.out"}},{tk:.3f});\n'
+            c.sfx.append((tk, 'thump'))
+    if label:
+        js += pop(f'#{u}-lb', c.t0 + .25)
+    fx = [('flash', t, .5), ('shake', t, 7, 12)] if mode == 'fire' else []
+    if mode == 'fire':
+        c.sfx += [(t, 'impact'), (t, 'crackle', 1.5)]
+    return R(h, css=css, js=js, focus=('70% 50%', '25% 55%'), fx=fx, bgc='#0c1c2c')
+
+
+@tag('turtle')
+def s_turtle(c, a):
+    """turtle:mode|label - the turtle ship in profile: spiked roof, dragon head, oars. mode fire: its cannons fire."""
+    mode, label = ((a + ['', ''])[:2])
+    u = c.uid
+    spikes = ''.join(f'<path d="M{x} {178 - int(60 * (1 - ((x - 300) / 210) ** 2))} l8 -22 l8 22 Z" fill="#c8ccd4"/>' for x in range(110, 500, 26))
+    hexes = ''.join(f'<path d="M{x} {y} l18 -10 l18 10 l0 20 l-18 10 l-18 -10 Z" fill="none" stroke="#1a2a1a" stroke-width="3"/>'
+                    for y in (150, 182) for x in range(120 + (y % 2) * 18, 480, 36))
+    oars = ''.join(f'<rect class="oar" x="{x}" y="232" width="8" height="90" fill="#3a2410"/>' for x in range(130, 480, 40))
+    ports = ''.join(f'<circle cx="{x}" cy="214" r="9" fill="#0c0806"/>' for x in range(150, 480, 55))
+    svg = (f'<svg id="{u}-t" viewBox="0 0 640 340" style="position:absolute;left:30px;top:540px;width:1020px;overflow:visible">'
+           f'{oars}<path d="M60 200 L560 200 L520 250 L100 250 Z" fill="#4a2c14"/>'
+           '<path d="M90 200 Q300 70 510 200 Z" fill="#3a5a3a"/>' + hexes + spikes + ports
+           + '<path d="M540 196 L600 150 L628 160 L612 178 L630 186 L600 196 Z" fill="#c0201a"/><circle cx="604" cy="162" r="5" fill="#ffd27a"/>'
+           '<path d="M40 205 L80 180 L80 205 Z" fill="#4a2c14"/></svg>')
+    puffs = ''.join(f'<div class="tpf" id="{u}-p{k}" style="left:{960 + k * 10}px;top:{640 - k * 40}px"></div>' for k in range(4))
+    flashes = ''.join(f'<div class="sfl" id="{u}-f{k}" style="left:{230 + k * 260}px;top:{820}px"></div>' for k in range(3)) if mode == 'fire' else ''
+    h = bg('dawn') + f'<div class="sw" id="{u}-w"></div>' + svg + puffs + flashes + '<div class="sw2"></div>'
+    if label:
+        h += pill_html(f'{u}-lb', label, 420)
+    css = ('.sw{position:absolute;left:-200px;top:830px;width:1480px;height:950px;background:repeating-linear-gradient(170deg,#1c3a5a 0 30px,#16304c 30px 60px)}'
+           '.sw2{position:absolute;left:0;top:1250px;width:1080px;height:700px;background:linear-gradient(rgba(10,24,40,.2),#081420)}'
+           '.tpf{position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(220,220,220,.8),rgba(220,220,220,0) 70%)}'
+           '.sfl{position:absolute;width:170px;height:170px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff6c0,#ffb030 40%,rgba(255,120,20,0) 70%)}')
+    js = f'tl.fromTo("#{u}-w",{{x:0}},{{x:-200,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-t",{{x:-60,y:0}},{{x:40,y:-10,duration:{c.d:.3f},ease:"none"}},{c.t0:.3f});\n'
+    js += f'tl.fromTo("#{u}-t .oar",{{rotation:20,transformOrigin:"50% 0%"}},{{rotation:-5,duration:.45,yoyo:true,repeat:{max(1, int(c.d / .45))},ease:"sine.inOut"}},{c.t0:.3f});\n'
+    for k in range(4):
+        js += f'tl.fromTo("#{u}-p{k}",{{opacity:0,scale:.5,x:0}},{{opacity:.9,scale:1.8,x:120,y:-120,duration:1,repeat:{max(0, int(c.d))},ease:"power1.out"}},{c.t0 + k * .25:.3f});\n'
+    if flashes:
+        for k in range(3):
+            tk = c.t0 + .25 + k * max(.3, c.d / 4)
+            js += f'tl.fromTo("#{u}-f{k}",{{opacity:1,scale:.4}},{{opacity:0,scale:1.7,duration:.35,ease:"power2.out"}},{tk:.3f});\n'
+            c.sfx.append((tk, 'thump'))
+    if label:
+        js += pop(f'#{u}-lb', c.t0 + .25)
+    return R(h, css=css, js=js, focus=('50% 52%', '85% 48%'), bgc='#8fb0d0')
+
+
+@tag('hit')
+def s_hit(c, a):
+    """hit:tag - the admiral on the deck of his ship at dawn; a shot flashes from the right and he falls."""
+    tagarg = (a + [''])[0]
+    u = c.uid
+    h = (backdrop('deck') + _ship(f'{u}-j', 760, 860, 300, 'j')
+         + f'<div class="hm" id="{u}-m"></div>' + chfig(f'{u}-a', 240, 700, 440, 'admiral', pose='point', mood='angry', look=1))
+    t = hit_time(c, .45)
+    css = '.hm{position:absolute;left:880px;top:880px;width:140px;height:140px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff6c0,#ffb030 40%,rgba(255,120,20,0) 70%)}'
+    js = f'tl.fromTo("#{u}-m",{{opacity:1,scale:.4}},{{opacity:0,scale:1.6,duration:.25,ease:"power2.out"}},{t - .08:.3f});\n'
+    js += f'tl.fromTo("#{u}-a",{{rotation:0,y:0,transformOrigin:"50% 100%"}},{{rotation:-62,y:120,duration:.9,ease:"power2.in"}},{t + .05:.3f});\n'
+    th, tj = nametag(c, 0, tagarg, x=120, top=440)
+    c.sfx += [(t - .08, 'impact'), (t, 'hit'), (t + .9, 'thump')]
+    return R(h + th, css=css, js=js + tj, focus=('42% 50%',), fx=[('flash', t, .8), ('shake', t, 7, 16)], bgc='#0c1c2c')
+
+
+@tag('drum')
+def s_drum(c, a):
+    """drum:key|tag - a man beats the big war drum on deck; the drum shakes on every beat."""
+    key, tagarg = ((a + ['', ''])[:2])
+    key = key or 'nephew'
+    u = c.uid
+    h = (backdrop('deckdawn') + chfig(f'{u}-p', 80, 740, 420, key, pose='shout', mood='angry', look=1)
+         + f'<div class="dr" id="{u}-d"><i></i></div>')
+    css = ('.dr{position:absolute;left:540px;top:600px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#efe0bc 0 52%,#a3141c 53% 60%,#5a2a14 61%);'
+           'box-shadow:0 30px 60px rgba(0,0,0,.6)}'
+           '.dr i{position:absolute;left:150px;top:150px;width:120px;height:120px;border-radius:50%;background:conic-gradient(#c0201a 0 33%,#1f3f7a 0 66%,#c9a227 0)}')
+    n = max(2, int(c.d / .45))
+    js = f'tl.fromTo("#{u}-d",{{scale:1}},{{scale:1.06,duration:.08,yoyo:true,repeat:{n * 2 - 1},repeatDelay:.29,ease:"power2.out"}},{c.t0 + .1:.3f});\n'
+    js += arm_wobble(f'#{u}-p-svg-arm', c.t0 + .05, n, 14, .22)
+    for k in range(n):
+        c.sfx.append((c.t0 + .1 + k * .45, 'thump'))
+    th, tj = nametag(c, 0, tagarg, x=120, top=440)
+    return R(h + th, css=css, js=js + tj, focus=('70% 52%', '28% 50%'), bgc='#8fb0d0')
