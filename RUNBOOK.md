@@ -47,14 +47,14 @@ To push later, the repo must be attached with push access: call the `add_repo` t
 Read `인물 회차표`, `인물 게시물`, `떡밥 장부`, `인물 주제 후보` and the current arc's `사실표` with the Claude Docs `read` tool (`payload {"kind":"readCells","sheet":"<tab>","range":"A1:M60"}`).
 
 Today's episodes are the first 3 rows of `인물 회차표` whose `상태` is `기획` or `대본 완료`. If fewer than 3 are left, start the next arc:
-- Take the highest-ranked person in `인물 주제 후보` that has no arc yet AND can be made tonight: either `실제 사진` says `없음` (before photography), or the photo is already in Notion or Drive (check both as in step 3). A person whose photo is missing keeps the place in the queue: leave the reminder open and go on to the next person who can be made. On 2026-12-21 that means 유관순 if `yu.jpg` has arrived, otherwise 연산군 (김구 needs a photo too).
+- Take the highest-ranked person in `인물 주제 후보` that has no arc yet AND can be made tonight: either `실제 사진` says `없음` (before photography), or the photo is already in Notion or Drive (check both as in step 3). A person whose photo is missing keeps the place in the queue: leave the reminder open and go on to the next person who can be made. After 이순신 comes 유관순: `yu.jpg` is in the Drive folder (given by the user on 2026-12-21). After her, 연산군 unless a photo of 김구 has arrived.
 - Decide the next person BEFORE writing the last episode of an arc: its slot 8 and `next` card name the person who is really next. Never tease a person whose photo is still missing (박열 5화 teased 유관순, and 이순신 came instead). When 유관순 starts, set the open 박열→유관순 row of `떡밥 장부` to 회수.
 - Research them on the web (several searches, preferred Korean public sources first), create the tab `<인물> 사실표` (번호, 사실, 출처 원문, 출처, 쓰는 화), and add 5 or more rows to `인물 회차표` with all columns filled (기/승/전/결 included). Mark the person's `확인 상태` in `인물 주제 후보` as `아크 진행 중`.
 - Episode numbers restart at 1 for each arc. The arc name in English goes into the site items (`arc`).
 
 ## 3. Photos (do this before writing scripts)
 
-The user uploads real photos into Notion, on the `[사진 필요]` reminder pages in the TODO LIST. Google Drive folder `한국사 릴스 사진` is a second source (ahn.jpg, ito.jpg and ahn_hand.jpg are there). `ahn_hand.jpg` is Ahn Jung-geun's real palm print (大韓國人), given by the user on 2026-12-17: the `handprint` shot shows it, and any line about Ahn's cut finger or his handprint uses `handprint` (add `ring` to circle the finger). Fetch it like a person's photo whenever an episode uses `handprint`; never draw the palm instead.
+The user uploads real photos into Notion, on the `[사진 필요]` reminder pages in the TODO LIST. Google Drive folder `한국사 릴스 사진` is a second source (ahn.jpg, ito.jpg, ahn_hand.jpg and yu.jpg are there). `ahn_hand.jpg` is Ahn Jung-geun's real palm print (大韓國人), given by the user on 2026-12-17: the `handprint` shot shows it, and any line about Ahn's cut finger or his handprint uses `handprint` (add `ring` to circle the finger). Fetch it like a person's photo whenever an episode uses `handprint`; never draw the palm instead.
 
 For every person who appears on a `photo:` or `cast:` card in today's episodes AND in the next 3 planned episodes:
 - People from the photo era (about 1860 on) need a real photo. People from before photography (for example 사도세자, 단종, 이순신) get no photo card at all; do not ask for one.
