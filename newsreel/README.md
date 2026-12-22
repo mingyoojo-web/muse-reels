@@ -1,0 +1,75 @@
+# Newsreel engine (approved by the user on 2026-12-21)
+
+Old press-photo look: warm black and white, dot screen, grain, scratches, only red stays in colour (flag, captions, map).
+Big Korean crowds shout 대한독립만세. Free and local: canvas + WebGL in headless Chrome, Kokoro narration, our own sound files.
+
+**Use it for** every episode whose module says `engine="newsreel"` (the whole 유관순 arc, `../hyperframes/hf_yu.py`) and for new arcs
+from the age of photography (about 1895 to 1950). Arcs from before that (연산군, 소현세자, 장영실, ...) stay with HyperFrames
+(`../hyperframes/hfreel.py`) until the user says otherwise.
+
+## Commands (run them in this folder, in the foreground)
+
+```bash
+python3 newsreel.py hf_yu en 1 plan      # script check, narration, timing, sound: 1-2 min. Prints every shot with its length
+python3 newsreel.py hf_yu en 1 stills    # one still per shot; Read every sheet_*.jpg it names
+python3 newsreel.py hf_yu en 1 film      # stops by itself after about 9 min; run the SAME command again until it prints "final:"
+```
+A 76 s episode takes about 8 min to film and 2 to 3 more for the last step (two-pass encode, just under 20 MB, so the site copies it as it is). Finished parts are kept, and after a change only the parts that look different are filmed again.
+Run one language at a time. The final file goes to `/home/claude/hf/final/`, like the other engine's.
+Needs: the set-up of RUNBOOK step 1 (puppeteer-core comes with hyperframes in /home/claude/hf), scipy, and the photo at `../scripts/photos/<key>.jpg`.
+The narration check is the same: `python3 ../hyperframes/asrcheck.py hf_yu en 1` (run it inside ../hyperframes). Numbers heard as digits are fine.
+
+## Episode module
+
+The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with fact ids, script8 check). Extra keys:
+- `engine="newsreel"` in EN and ES. `opening=True` on EP 1 of the 유관순 arc only: ten seconds without narration (wind and murmur,
+  one man calls 대한독립!, the crowd answers 만세!!!, the full shout, a harder shout with voices close to tears), then the photo.
+- `music=[(line, piece), ...]`: from that line on, `story`, `tension`, `rise`, or `None` for silence.
+- `hold={line: seconds}`: extra time after a line, for example to let a shout be heard.
+- `post=dict(caption=..., hashtags=..., next=...)`: the post text for the site and the sheet.
+
+## Shot tags: `kind:arg|arg!modifier#LABEL`
+
+`#LABEL` is the small black label at the top (place, date). Keep shots between 1 and 4 seconds; the plan prints the ones that are too long.
+
+| Tag | Shows |
+|---|---|
+| `photo:yu`, `photo:yu\|close` | the real photo on a prison wall, wide or close. Never altered, only toned |
+| `door:BIG\|SMALL` | an iron door slams over the shot before it, then two lines of text |
+| `flag` | the flag against a storm sky |
+| `crowd:near`, `crowd:wide` | the crowd, arms rising together |
+| `crowd:girl` | Yu from behind on a platform, then the camera pulls back to exactly 3,000 people |
+| `march` | marching feet |
+| `map:rule`, `map:spread`, `map:route\|SEOUL\|HOME` | Korea going dark; red dots spreading (illustrative, not a count); Seoul to Cheonan |
+| `gate:open`, `gate:shut\|CLOSED` | a school behind an iron gate |
+| `road` | Yu walking home, from behind |
+| `paper` | the declaration slipping into a jacket |
+| `rifles:aim`, `rifles:fire` | rifles in silhouette; flashes and smoke |
+| `fallen` | a flag on the ground |
+| `shoes` | two pairs of straw shoes left on a step (two people who will not come back) |
+| `cell:girl`, `cell:close` | Yu in a cell under a barred window |
+| `cells` | the prison corridor, light and hands in the door windows |
+| `street` | outside the prison wall: people gather, a streetcar stops |
+| `stairs` | steps down to an underground cell, the door above closing |
+| `card:BIG\|small` | a date or number on torn paper |
+
+Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
+before the line ends · `!chant=shout` (also `manse`, `prison_women`, `prison_all`, `prison_outside`) play that shout, with `!late=` seconds
+and `!gain=` · `!cry` show 대한독립만세 with its meaning in time with the shout · `!flash` a photographer's flash.
+
+New shots: add a function to `SHOTS` in `more.js`: `(g, u seconds in, d length, a arguments)`, draw on 1080x1920, return `{ct, shake, fl}`.
+Greys only plus `RED`. Keep what matters inside x 120-888, y 288-1248; captions sit at y 1050-1240. Take stills and look before filming.
+The Hangul/hanja font `fonts/kr-900.woff2` holds only some letters; to add more, make a new subset with `pyftsubset NotoSerifCJK-Black.ttc --font-number=1`.
+
+## Rules for this look
+
+- Real people of this era are never drawn with a face. Yu is seen from behind; her face is only the user's photo.
+- Killing and torture are never shown. Use rifles, smoke, the flag on the ground, the shoes, a door, the stairs, an empty cell.
+- Yu was one of eleven people tried as leaders; Jo In-won read the declaration and called the first shout. Never "she led alone".
+- In 1919 Korea was one country: the map has no line across the middle.
+- The voices in the crowd are synthetic (Supertonic 3). Turn on the AI label when posting. If the user sends real recordings, replace the files in `sound/`.
+
+## Files
+
+`newsreel.py` timing, sound, film · `film.js` headless Chrome · `player.js` text and time line · `base.js` flag, crowd, feet, photo, cell, door ·
+`more.js` the other shots · `lib.js` noise, cloth flag, press-photo shader · `korea.js` coastlines (Natural Earth, public domain) · `sound/` shouts and music (ours)

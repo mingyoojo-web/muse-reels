@@ -47,7 +47,7 @@ To push later, the repo must be attached with push access: call the `add_repo` t
 Read `인물 회차표`, `인물 게시물`, `떡밥 장부`, `인물 주제 후보` and the current arc's `사실표` with the Claude Docs `read` tool (`payload {"kind":"readCells","sheet":"<tab>","range":"A1:M60"}`).
 
 Today's episodes are the first 3 rows of `인물 회차표` whose `상태` is `기획` or `대본 완료`. If fewer than 3 are left, start the next arc:
-- Take the highest-ranked person in `인물 주제 후보` that has no arc yet AND can be made tonight: either `실제 사진` says `없음` (before photography), or the photo is already in Notion or Drive (check both as in step 3). A person whose photo is missing keeps the place in the queue: leave the reminder open and go on to the next person who can be made. After 이순신 comes 유관순: `yu.jpg` is in the Drive folder (given by the user on 2026-12-21). After her, 연산군 unless a photo of 김구 has arrived.
+- Take the highest-ranked person in `인물 주제 후보` that has no arc yet AND can be made tonight: either `실제 사진` says `없음` (before photography), or the photo is already in Notion or Drive (check both as in step 3). A person whose photo is missing keeps the place in the queue: leave the reminder open and go on to the next person who can be made. After 이순신 comes 유관순, already planned and written up to EP 1: rows 유관순 1~5화 of `인물 회차표`, tab `유관순 사실표`, module `hyperframes/hf_yu.py`; `yu.jpg` is in the Drive folder (given by the user on 2026-12-21). After her, 연산군 unless a photo of 김구 has arrived.
 - Decide the next person BEFORE writing the last episode of an arc: its slot 8 and `next` card name the person who is really next. Never tease a person whose photo is still missing (박열 5화 teased 유관순, and 이순신 came instead). When 유관순 starts, set the open 박열→유관순 row of `떡밥 장부` to 회수.
 - Research them on the web (several searches, preferred Korean public sources first), create the tab `<인물> 사실표` (번호, 사실, 출처 원문, 출처, 쓰는 화), and add 5 or more rows to `인물 회차표` with all columns filled (기/승/전/결 included). Mark the person's `확인 상태` in `인물 주제 후보` as `아크 진행 중`.
 - Episode numbers restart at 1 for each arc. The arc name in English goes into the site items (`arc`).
@@ -74,7 +74,11 @@ For every person who appears on a `photo:` or `cast:` card in today's episodes A
 
 ## 4. Write the episodes
 
-Videos are made with the HyperFrames engine in `engine/hyperframes/` (since 2026-12-17; the look of Prince Sado EP 3). Read `engine/hyperframes/README.md` first: it lists the episode module format and every shot tag.
+**Two engines. Which one: the module's `engine` key.** `engine="newsreel"` (the whole 유관순 arc, and new arcs from the age of photography, about 1895 to 1950) is built with `engine/newsreel/newsreel.py`: read `engine/newsreel/README.md` first. The user approved its look and its sound (Korean crowds shouting 대한독립만세, an opening without narration) on 2026-12-21: do not go back to the older drawing style for these arcs. Everything else, 이순신 included, uses HyperFrames as below. The script rules of this step are the same for both.
+
+유관순 EP 1 (`hf_yu.py`, EN and ES) is finished and was test-rendered on 2026-12-21: do not rewrite its script, shots or post text (`post`), only render and publish it. Its row in `인물 회차표` says `대본 완료`. From EP 2 on, write the episodes yourself from the plan rows and `유관순 사실표`, in the same module.
+
+HyperFrames videos are made in `engine/hyperframes/` (since 2026-12-17; the look of Prince Sado EP 3). Read `engine/hyperframes/README.md` first: it lists the episode module format and every shot tag.
 
 - An arc already started has its module there: `hyperframes/hf_sado.py` (Prince Sado), `hyperframes/hf_ahn.py` (Ahn Jung-geun). Add today's episodes to its `EN` and `ES` dicts (`episodes={n: dict(...)}`).
 - A new arc gets `hyperframes/hf_<slug>.py` in the same shape (copy `hf_sado.py` for a Joseon person, `hf_ahn.py` for someone with photos). `cut=True` only on EP 1 of an arc.
@@ -87,6 +91,10 @@ Videos are made with the HyperFrames engine in `engine/hyperframes/` (since 2026
 - About 10 to 14 lines per episode. At 130 to 160 words, EN narration is about 50 to 60 s and ES about 55 to 68 s; keep Spanish nearer 130 to 145 words so the voice is not sped up.
 
 ## 5. Build, check and render
+
+**Newsreel episodes** (`engine="newsreel"`): in `engine/newsreel`, for each language `python3 newsreel.py hf_yu en 1 plan`, then `stills` (Read every sheet), the narration check below, then `film` again and again until it prints `final:` (each call stops by itself after about 9 minutes and goes on where it stopped; about 8 to 10 min per video). Then the same check of the final file as below (EP 1 with its opening may run up to 85 s). If `film` fails twice, leave the row at `대본 완료`, log an error (step 9) and publish the other episodes.
+
+**HyperFrames episodes:**
 
 ```bash
 cd /home/claude/work/engine/hyperframes
@@ -110,7 +118,7 @@ The final file is `/home/claude/hf/final/<True Story Korea|Historia real Corea> 
 
 ## 6. Captions
 
-For each rendered episode write the EN and ES post text in this order (`SCRIPT_PROMPT.md`):
+For each rendered episode write the EN and ES post text in this order (`SCRIPT_PROMPT.md`). If the episode has a `post` dict in its module, use that text as it is:
 1. `caption`: a 2 to 3 line summary of the script, then `Watch: <film> (<year>)` / `Para ver: …` only when a film exists, then `Sources: …` / `Fuentes: …`.
 2. `hashtags`: 5 to 8, `#TrueStoryKorea` / `#HistoriaRealCorea` first.
 3. `next`: `Next: <EP n+1 title>` / `Próximo: <title>` (on the last episode of an arc, the next arc's EP 1).

@@ -1,5 +1,7 @@
 # HyperFrames reels (the look since Prince Sado EP 3)
 
+Episodes with `engine="newsreel"` (the 유관순 arc) are not built here: see `../newsreel/README.md`.
+
 Free and local: the open-source HyperFrames CLI (`npm install hyperframes@0.10.46 gsap@3.15.0` in `/home/claude/hf`) renders
 HTML + GSAP with headless Chrome and FFmpeg. Narration is our Kokoro voice (`../scripts/narrate.py`), not HyperFrames TTS.
 
