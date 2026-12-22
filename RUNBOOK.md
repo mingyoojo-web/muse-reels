@@ -47,7 +47,8 @@ To push later, the repo must be attached with push access: call the `add_repo` t
 Read `인물 회차표`, `인물 게시물`, `떡밥 장부`, `인물 주제 후보` and the current arc's `사실표` with the Claude Docs `read` tool (`payload {"kind":"readCells","sheet":"<tab>","range":"A1:M60"}`).
 
 Today's episodes are the first 3 rows of `인물 회차표` whose `상태` is `기획` or `대본 완료`. If fewer than 3 are left, start the next arc:
-- Take the highest-ranked person in `인물 주제 후보` that has no arc yet.
+- Take the highest-ranked person in `인물 주제 후보` that has no arc yet AND can be made tonight: either `실제 사진` says `없음` (before photography), or the photo is already in Notion or Drive (check both as in step 3). A person whose photo is missing keeps the place in the queue: leave the reminder open and go on to the next person who can be made. On 2026-12-21 that means 유관순 if `yu.jpg` has arrived, otherwise 연산군 (김구 needs a photo too).
+- Decide the next person BEFORE writing the last episode of an arc: its slot 8 and `next` card name the person who is really next. Never tease a person whose photo is still missing (박열 5화 teased 유관순, and 이순신 came instead). When 유관순 starts, set the open 박열→유관순 row of `떡밥 장부` to 회수.
 - Research them on the web (several searches, preferred Korean public sources first), create the tab `<인물> 사실표` (번호, 사실, 출처 원문, 출처, 쓰는 화), and add 5 or more rows to `인물 회차표` with all columns filled (기/승/전/결 included). Mark the person's `확인 상태` in `인물 주제 후보` as `아크 진행 중`.
 - Episode numbers restart at 1 for each arc. The arc name in English goes into the site items (`arc`).
 
