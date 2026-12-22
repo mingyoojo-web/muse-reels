@@ -94,6 +94,9 @@ stamp + light leak; put it on the first shot of the recap line), `!sepia`, `!clo
 | `fortress` | label | Suwon Hwaseong wall and gate |
 | `march` | label | royal procession with banners and a palanquin |
 | `bed` | `lady` or `king` | a deathbed (lady: with a newborn; king: with a boy mourning) |
+| `jail` | key \| tag | a Joseon person (from `CH`) kneeling behind wooden bars |
+| `strait` | flow, face, turn \| label | Myeongnyang from above: the current alone; exactly 13 ships against exactly 133; the current turns and the big fleet breaks up |
+| `sea` | night, fire, chase, calm, loss \| label | ships at sea; fire: the Japanese ships burn, loss: the Korean ships burn |
 | `mace` | | a servant raises an iron mace behind the reading minister |
 
 Missing a picture for a new story? Add a function to `shots.py` with `@tag('name')` that returns `R(html, css, js, focus=[...])`;
