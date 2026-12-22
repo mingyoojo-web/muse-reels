@@ -4,8 +4,8 @@ Old press-photo look: warm black and white, dot screen, grain, scratches, only r
 Big Korean crowds shout 대한독립만세. Free and local: canvas + WebGL in headless Chrome, Kokoro narration, our own sound files.
 
 **Use it for** every episode whose module says `engine="newsreel"` (the whole 유관순 arc, `../hyperframes/hf_yu.py`) and for new arcs
-from the age of photography (about 1895 to 1950). Arcs from before that (연산군, 소현세자, 장영실, ...) stay with HyperFrames
-(`../hyperframes/hfreel.py`) until the user says otherwise.
+from the age of photography (about 1895 to 1950). New arcs are modern history (the user, 2026-12-21), so this is the engine for all of them. The 이순신 arc stays with HyperFrames
+(`../hyperframes/hfreel.py`), and so would any Joseon arc the user asks for.
 
 ## Commands (run them in this folder, in the foreground)
 
