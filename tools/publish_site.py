@@ -9,7 +9,12 @@ which is wrapped with RSA-OAEP. index.json keeps only dates and file names in th
 Every run also adds one encrypted history record (h/*.bin: date, series, arc, story, ep, lang, title per video, no video),
 which retention never drops: the site's dashboard counts what was made per day, language and story from these.
 An item may carry "story" (the person's Korean name, e.g. 박열); without it the story comes from STORY_OF[arc].
---history-only adds only the history record (items without "video"), e.g. to backfill."""
+--history-only adds only the history record (items without "video"), e.g. to backfill.
+Each video also gets a small watch copy (432x768, about 2 to 3 MB) and a cover picture in w/*.bin, encrypted the same
+way, with their keys inside the history record. The dashboard's person stickers open these, so an episode can still be
+watched after the full file has left the site. index.small lists the copies that exist.
+Space: GitHub Pages allows 1 GB. Above SITE_MB the oldest full files go first (never those of the last 2 days or
+later), then the oldest watch copies (their covers stay)."""
 import argparse, base64, datetime as dt, hashlib, json, os, secrets, subprocess, sys, tempfile
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import padding
@@ -18,6 +23,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 b64 = lambda b: base64.b64encode(b).decode()
 OAEP = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
 TARGET_MB = 20  # well under GitHub's 100 MB file limit and quick to download
+SITE_MB = 900    # everything on the site together; GitHub Pages stops at 1 GB
+COVER_AT = 4.0   # seconds: the hook's text is on screen by then
 STORY_OF = {'ahn jung-geun': '안중근', 'prince sado': '사도세자', 'principe sado': '사도세자', 'príncipe sado': '사도세자',
             'king danjong': '단종', 'rey danjong': '단종', 'park yeol': '박열',
             'admiral yi': '이순신', 'almirante yi': '이순신', 'yu gwan-sun': '유관순'}
@@ -67,6 +74,53 @@ def shrink(src, dst):
                    check=True)
     return f're-encoded at {kbps} kbps'
 
+
+
+def seal(site, sub, data):
+    """Write one encrypted file; returns what the page needs to open it."""
+    key, iv = AESGCM.generate_key(256), os.urandom(12)
+    name = f'{sub}/{secrets.token_hex(16)}.bin'
+    os.makedirs(os.path.join(site, sub), exist_ok=True)
+    with open(os.path.join(site, name), 'wb') as f:
+        f.write(AESGCM(key).encrypt(iv, data, None))
+    return dict(f=name, k=b64(key), iv=b64(iv), size=len(data))
+
+
+def add_small(site, index, record, src):
+    """The watch copy and the cover picture for the dashboard's person tabs."""
+    with tempfile.TemporaryDirectory() as tmp:
+        mp4, jpg = os.path.join(tmp, 's.mp4'), os.path.join(tmp, 's.jpg')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', 'scale=432:768:flags=area,hqdn3d=2:1.5:5:5',
+                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '29', '-maxrate', '250k', '-bufsize', '1500k',
+                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ac', '1', '-b:a', '48k', '-movflags', '+faststart', mp4], check=True)
+        dur = probe(mp4)[0]
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(min(COVER_AT, dur / 2)), '-i', src, '-frames:v', '1',
+                        '-vf', 'scale=432:768:flags=area', '-q:v', '6', jpg], check=True)
+        record['small'] = dict(seal(site, 'w', open(mp4, 'rb').read()), dur=round(dur, 1))
+        record['cover'] = seal(site, 'w', open(jpg, 'rb').read())
+    ident = hashlib.sha256(f"{record['date']}|{record['story']}|{record['ep']}|{record['lang']}".encode()).hexdigest()[:20]
+    index['small'] = [x for x in index.get('small', []) if x['id'] != ident]
+    index['small'].append(dict(id=ident, d=record['date'], f=[record['small']['f'], record['cover']['f']]))
+    return record['small']['size']
+
+
+def keep_space(site, index):
+    """Stay under SITE_MB: oldest full files first (not the last 2 days or later), then the oldest watch copies (their covers stay)."""
+    size = lambda f: os.path.getsize(os.path.join(site, f)) if os.path.exists(os.path.join(site, f)) else 0
+    index.setdefault('small', [])
+    total = sum(size(x['v']) + size(x['e']) for x in index['entries']) + sum(size(f) for x in index['small'] for f in x['f'])
+    recent = (dt.date.today() - dt.timedelta(days=2)).isoformat()
+    for old in sorted((x for x in index['entries'] if x['d'] < recent), key=lambda x: x['d']):
+        if total <= SITE_MB * 1e6:
+            break
+        total -= size(old['v']) + size(old['e']); index['entries'].remove(old); print('space: full file dropped', old['id'])
+    for old in sorted((x for x in index['small'] if len(x['f']) > 1), key=lambda x: x['d']):   # f = [video, cover]; the cover stays
+        if total <= SITE_MB * 1e6:
+            break
+        total -= size(old['f'][0]); old['f'] = old['f'][1:]; print('space: watch copy dropped', old['d'])
+    print(f"site: {total / 1e6:.0f} MB, {sum(len(x['f']) > 1 for x in index['small'])} watch copies")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('site'); ap.add_argument('pubkey'); ap.add_argument('items')
@@ -81,7 +135,9 @@ def main():
     items = json.load(open(a.items))
     tmp = tempfile.mkdtemp()
     records = [dict(date=it['date'], series=it['series'], arc=it.get('arc', ''), story=story_of(it), ep=it['ep'],
-                    lang=str(it['lang']).upper(), title=it.get('title', '')) for it in items]
+                    lang=str(it['lang']).upper(), title=it.get('title', ''),
+                    text='\n\n'.join(x for x in (it.get('caption', ''), it.get('hashtags', ''), it.get('next', '')) if x))
+               for it in items]
     for it in items:
         it['lang'] = str(it['lang']).upper()   # one spelling, so a re-publish replaces the same entry
     for it in items:   # the post text order (2026-12-19): caption (story + Watch + Sources), hashtags, Next
@@ -91,10 +147,11 @@ def main():
             print(f"WARNING {it['series']} Ep {it['ep']}: hashtags should be 5 to 8, {first} first: {' '.join(tags)}")
         if not it.get('next') and not a.history_only:
             print(f"WARNING {it['series']} Ep {it['ep']}: no 'next' (the Next:/Próximo: line that ends the post)")
-    for it in ([] if a.history_only else items):
-        small = os.path.join(tmp, 'small.mp4')
-        how = shrink(it['video'], small)
-        data = open(small, 'rb').read()
+    for it, rec in zip(items, records) if not a.history_only else []:
+        ready = os.path.join(tmp, 'ready.mp4')
+        how = shrink(it['video'], ready)
+        data = open(ready, 'rb').read()
+        watch = add_small(a.site, index, rec, it['video'])
         vkey, viv = AESGCM.generate_key(256), os.urandom(12)
         vname = 'v/' + secrets.token_hex(16) + '.bin'
         with open(os.path.join(a.site, vname), 'wb') as f:
@@ -114,14 +171,15 @@ def main():
         index['entries'] = [x for x in index['entries'] if x.get('id') != key]
         index['entries'].append(dict(id=key,
                                      d=it['date'], e=ename, v=vname, k=b64(pub.encrypt(ekey, OAEP))))
-        print(f"added {fname}: {len(data)/1e6:.1f} MB ({how})")
+        print(f"added {fname}: {len(data)/1e6:.1f} MB ({how}), watch copy {watch/1e6:.1f} MB")
     add_history(a.site, pub, index, records)
     # retention: drop entries older than keep-days, and any file no entry uses
     cutoff = (dt.date.today() - dt.timedelta(days=a.keep_days)).isoformat()
     index['entries'] = [x for x in index['entries'] if x['d'] >= cutoff]
-    used = {x['e'] for x in index['entries']} | {x['v'] for x in index['entries']}
-    for sub in ('v', 'e'):
-        for n in os.listdir(os.path.join(a.site, sub)):
+    keep_space(a.site, index)
+    used = {x['e'] for x in index['entries']} | {x['v'] for x in index['entries']} | {f for x in index['small'] for f in x['f']}
+    for sub in ('v', 'e', 'w'):
+        for n in os.listdir(os.path.join(a.site, sub)) if os.path.isdir(os.path.join(a.site, sub)) else []:
             if f'{sub}/{n}' not in used:
                 os.remove(os.path.join(a.site, sub, n)); print('removed', f'{sub}/{n}')
     index['updated'] = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
