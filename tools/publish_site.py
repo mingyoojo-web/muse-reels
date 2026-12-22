@@ -82,6 +82,8 @@ def main():
     tmp = tempfile.mkdtemp()
     records = [dict(date=it['date'], series=it['series'], arc=it.get('arc', ''), story=story_of(it), ep=it['ep'],
                     lang=str(it['lang']).upper(), title=it.get('title', '')) for it in items]
+    for it in items:
+        it['lang'] = str(it['lang']).upper()   # one spelling, so a re-publish replaces the same entry
     for it in items:   # the post text order (2026-12-19): caption (story + Watch + Sources), hashtags, Next
         tags = it.get('hashtags', '').split()
         first = '#HistoriaRealCorea' if 'Historia' in it['series'] else '#TrueStoryKorea'
