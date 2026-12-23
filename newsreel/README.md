@@ -52,6 +52,18 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `street` | outside the prison wall: people gather, a streetcar stops |
 | `stairs` | steps down to an underground cell, the door above closing |
 | `card:BIG\|small` | a date or number on torn paper |
+| `seven:all`, `seven:close`, `seven:six`, `seven:empty`, `seven:dark` | seven women of Cell 8 sitting, from behind; one place empty; nobody; the light going out |
+| `plate:8` | a cell door with its number, shapes in the small window |
+| `note` | a hand writing lines on paper (strokes, no readable words) |
+| `wall` | five schoolgirls going over the back wall one by one |
+| `train`, `train:in` | a steam train; two girls from behind at the carriage window |
+| `flags` | hand-made flags laid out on a floor at night |
+| `house` | people meeting behind a paper window at night |
+| `reader` | an elder from behind reading a paper to the market |
+| `post` | the crowd from behind in front of the military police post |
+| `led` | Yu between two military policemen, from behind |
+| `court`, `court:judges` | three judges as shapes, Yu from behind |
+| `grave` | a graveyard; the mound in the middle fades away |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
 before the line ends · `!chant=shout` (also `manse`, `prison_women`, `prison_all`, `prison_outside`) play that shout, with `!late=` seconds

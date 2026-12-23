@@ -162,7 +162,7 @@ class Reel:
 
     def stills(self):
         P = json.load(open(os.path.join(self.dir, 'plan.json'))); T = [round(s['s'] + (s['e'] - s['s']) * .72, 2) for s in P['shots'] if s['k'] != 'black']; [os.remove(os.path.join(self.dir, f)) for f in os.listdir(self.dir) if f.startswith(('f_', 'sheet_'))]
-        subprocess.run(['node', os.path.join(HERE, 'film.js'), self.dir, 'stills', ','.join(map(str, T))], check=True); F = [os.path.join(self.dir, f'f_{t:g}.jpg') for t in T]
+        subprocess.run(['node', os.path.join(HERE, 'film.js'), self.dir, 'stills', ','.join(map(str, T))], check=True); F = [os.path.join(self.dir, f'f_{t}.jpg') for t in T]
         for i in range(0, len(F), 10): o = os.path.join(self.dir, f'sheet_{i // 10}.jpg'); subprocess.run(['montage'] + F[i:i + 10] + ['-resize', '400x', '-tile', '5x', '-geometry', '+4+4', o], check=True); print('look at', o)
 
     def key(self, a):
