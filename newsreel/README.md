@@ -64,6 +64,20 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `led` | Yu between two military policemen, from behind |
 | `court`, `court:judges` | three judges as shapes, Yu from behind |
 | `grave` | a graveyard; the mound in the middle fades away |
+| `idcard`, `idcard:close` | a prison card with the user's photo on it |
+| `papers:KOREA` | a newspaper page slides in; only the big word can be read |
+| `desk` | the school principal, from behind, at an official's counter |
+| `funeral`, `grave:all`, `medal` | a funeral from behind; every mound fades; a plain invented medal |
+| `inn`, `inn:near`, `inn:dark` | a ferry inn by the river (1896); `dark`: the light goes out (use it for a killing) |
+| `traveler`, `traveler:sword` | a man in a white coat from behind; the camera goes down to the scabbard under the hem |
+| `notice`, `notice:name` | Kim Chang-su's notice in Hangul; the name underlined in red (font `kr2-900.woff2`, only these letters and 가나다) |
+| `palace`, `palace:near`, `palace:day` | the palace at night with armed men and lanterns; nearer; by day (for the king) |
+| `release` | men walk out of a dark corridor into the light |
+| `seal`, `seal:no` | the king's seal over the order; put aside, the red square stays empty |
+| `jail`, `jail:close`, `jail:father` | a man of the 1890s in a cell, from behind; an old man |
+| `lesson`, `meal`, `clothes`, `clothes:open`, `dig`, `dig:out`, `over` | teaching prisoners; food under the bars; the spike in the clothes; lifting the floor; over the wall |
+| `harbor` | prisoners tied at the waist carry earth up planks |
+| `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
 before the line ends · `!chant=shout` (also `manse`, `prison_women`, `prison_all`, `prison_outside`) play that shout, with `!late=` seconds
