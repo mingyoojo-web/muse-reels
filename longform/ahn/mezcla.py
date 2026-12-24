@@ -41,6 +41,9 @@ for k, (a, b) in TM.items():
     if b > END: continue
     v, w = V[int(a * SR):int(b * SR), 0], bed[int(a * SR):int(b * SR)]; on = np.abs(v) > .01; sp = lambda q: 20 * np.log10(np.sqrt(np.mean(flt(q.astype(np.float64), [300, 4000], 'band')[on] ** 2)) + 1e-9); rows.append((round(sp(v) - sp(w), 1), k))
 print('speech over the rest, dB in the voice band; lowest:', sorted(rows)[:14]); X += V; del V, bed, ev, lx; gc.collect(); out = X
+# a very faint room tone under everything, so that a pause never sounds like the sound broke off (a 20 s loop without a seam)
+q = 20 * SR; rg = np.random.default_rng(3); f = np.fft.rfftfreq(q, 1 / SR); w = np.where((f > 50) & (f < 7000), 1 / np.sqrt(np.maximum(f, 50)), 0); tone = np.stack([np.fft.irfft(np.fft.rfft(rg.standard_normal(q)) * w, q) for _ in (0, 1)], 1); tone = (tone / np.sqrt((tone ** 2).mean()) * .0013).astype(F)
+for a in range(0, N, q): e = min(N, a + q); out[a:e] += tone[:e - a]
 t = np.arange(N, dtype=np.float64) / SR; out *= np.interp(t, (0, .25, END - 1.6, END), (0, 1, 1, 0)).astype(F)[:, None]; del t; out = np.tanh(out / F(1.15)) * F(1.15); sf.write('son/raw.wav', out, SR, subtype='FLOAT')
 def loud(p): q = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', p, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', q)[-1]), float(re.findall(r'LRA:\s+(-?[\d.]+) LU', q)[-1]), float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', q)[-1])
 from scipy.ndimage import maximum_filter1d, uniform_filter1d

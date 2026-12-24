@@ -9,6 +9,6 @@ open('lista.txt', 'w').write(''.join(f"file '{x['f']}'\n" for x in S)); d = (S[-
 vf = f"setpts=PTS+{t0}/TB,ass=textos.ass:fontsdir=ttf,setpts=PTS-{t0}/TB" + (f",scale=-2:{h}:flags=lanczos" if h != 1080 else '') + ",format=yuv420p"
 base = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'lista.txt', '-ss', str(t0), '-t', str(d), '-i', 'son/mezcla.wav', '-map', '0:v', '-map', '1:a', '-vf', vf, '-c:v', 'libx264', '-preset', pre, '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', '60', '-r', '30']
 if q.endswith('k'):
-    k = int(q[:-1]); R = ['-b:v', q, '-maxrate', f'{int(k * 1.8)}k', '-bufsize', f'{k * 3}k', '-passlogfile', 'x264p']; subprocess.run(base[:-0 or None] + R + ['-pass', '1', '-an', '-f', 'mp4', '/dev/null'], check=True); subprocess.run(base + R + ['-pass', '2', '-c:a', 'aac', '-b:a', '192k', '-t', str(d), '-movflags', '+faststart', out], check=True)
-else: subprocess.run(base + ['-crf', q, '-c:a', 'aac', '-b:a', '192k', '-t', str(d), '-movflags', '+faststart', out], check=True)
+    k = int(q[:-1]); R = ['-b:v', q, '-maxrate', f'{int(k * 1.8)}k', '-bufsize', f'{k * 3}k', '-passlogfile', 'x264p']; subprocess.run(base[:-0 or None] + R + ['-pass', '1', '-an', '-f', 'mp4', '/dev/null'], check=True); subprocess.run(base + R + ['-pass', '2', '-c:a', 'aac', '-b:a', '256k', '-t', str(d), '-movflags', '+faststart', out], check=True)
+else: subprocess.run(base + ['-crf', q, '-c:a', 'aac', '-b:a', '256k', '-t', str(d), '-movflags', '+faststart', out], check=True)
 print(out, round(os.path.getsize(out) / 1e6, 1), 'MB', round(d, 2), 's')

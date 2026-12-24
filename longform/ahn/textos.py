@@ -89,7 +89,7 @@ Style: Dib,ArchivoL600,20,&H001A28C8,&H00FFFFFF,&H00100C0A,&H96000000,0,0,0,0,10
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''; E = []; add = lambda ly, a, b, st, t: E.append(f'Dialogue: {ly},{f(a)},{f(b)},{st},,0,0,0,,{t}')
     glow = lambda bord, blur: f'\\1c&H060504&\\3c&H060504&\\1a&H48&\\3a&H48&\\bord{bord}\\blur{blur}\\shad0'
-    for a, b, t in subs()[:-1]: add(5, a, b, 'Sub', '{\\fad(90,90)}' + lines2(t))   # the last line stands on the end card already
+    for a, b, t in subs()[:-1]: add(4, a, b, 'Sub', '{\\fad(90,90)' + glow(13, 11).replace('H48', 'H3C') + '}' + lines2(t)); add(5, a, b, 'Sub', '{\\fad(90,90)}' + lines2(t))   # the last line stands on the end card already
     for w, d, p, q in LAB:
         a = when(w); b = a + d
         add(3, a, b, 'Lug', '{\\an7\\fad(260,260)\\move(98,76,122,76,0,340)' + glow(20, 17) + '}' + p); add(3, a + .12, b, 'Fec', '{\\an7\\fad(260,260)\\move(98,142,122,142,0,340)' + glow(17, 15) + '}' + q)

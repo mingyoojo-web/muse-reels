@@ -29,7 +29,7 @@ Copy `ahn/`, then rewrite the files marked with a star. The others are the engin
 5. `python3 filmar.py 3300` films what is missing, one file per shot, two browsers, about 10 frames a second (35 minutes for the whole film). Run it in the background. A shot is filmed again only when its own text or its arguments change; after a change in `nucleo.js`, `wfig.js` or `press.c` delete the files that show it or raise `VER`.
 6. `efectos.py` the effects, `sonidos.py` * where they go, `musica.py` * the score, `mezcla.py` the mix. It prints the lines where the voice stands out least: keep them all above 8 dB. Target −14 LUFS, true peak below −1.
 7. `textos.py` * labels; it also writes the subtitles (burnt in and `subtitulos.srt`).
-8. `python3 revisar.py 1.5 657 3` contact sheets of the whole film with its texts. Read them all before the final encode.
+8. `python3 revisar.py 1.5 657 3` contact sheets of the whole film with its texts. Read them all before the final encode. `legible.py` lists the subtitles that stand on the brightest and busiest pictures, `oidomezcla.py` what a speech recogniser hears in the finished mix (81 of 1,567 words differ in the first film, nearly all of them names).
 9. `bash final.sh 26.5 "Title.mp4"` two halves at once, then the sound. About 30 minutes, about 350 MB. Send the file, the .srt, two thumbnails (`miniaturas.py`, scenes in `esc9.js` *) and a text file with title, description, chapters, sources, tags and a comment to pin.
 
 ## What we learned
@@ -41,4 +41,6 @@ Copy `ahn/`, then rewrite the files marked with a star. The others are the engin
 - The grain and the dots cost 35 Mbps. The final encode softens them by half and keeps edges sharp; the texts go on after that, so they stay crisp.
 - Never start a wait with `pgrep -f name` in the same command line that contains the name: it finds itself.
 - Two browsers leave about 3.5 GB of memory. The mix needs about 2 GB; do not run anything else big beside it.
-- Dark boxes behind texts look cheap on bright scenes. Use a blurred copy of the letters.
+- Dark boxes behind texts look cheap on bright scenes. Use a blurred copy of the letters, under subtitles too.
+- Paper strips stay above y 790, subtitles need the room below. Map labels must not sit under a chapter title or a subtitle.
+- Abril has no ō. `ttf/AbrilL.ttf` has one added, made of o and the macron.
