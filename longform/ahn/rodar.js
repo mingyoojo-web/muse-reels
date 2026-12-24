@@ -1,0 +1,7 @@
+// node rodar.js stills t1,t2,...   or   node rodar.js part first last   -> stdout: [u32 len][json][u32 len][jpeg] for every frame
+const path=require('path');const pp=require('/home/claude/hf/node_modules/puppeteer-core');const[,,mode,...a]=process.argv,FPS=30;
+(async()=>{const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:900000,args:['--no-sandbox','--allow-file-access-from-files','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;const p=await b.newPage();p.on('pageerror',e=>{bad=1;console.error('PAGE ERROR',e.message)});p.on('console',m=>{if(!/GL Driver/.test(m.text()))console.error(m.text())});
+await p.goto('file://'+path.join(__dirname,'peli.html'));const info=await p.evaluate(()=>build());if(mode==='list'){process.stdout.write(JSON.stringify(info));await b.close();return}
+const w=buf=>new Promise(r=>process.stdout.write(buf,r));const L=mode==='stills'?a[0].split(',').map(Number):a[0].split(',').flatMap(q=>{const[m,n]=q.split('-').map(Number);return Array.from({length:n-m},(_,i)=>(m+i)/FPS)});
+for(const t of L){const s=Date.now();const[m,d]=await p.evaluate(t=>frame(t),t);if(bad)break;m.t=t;m.ms=Date.now()-s;const j=Buffer.from(JSON.stringify(m)),q=Buffer.from(d.slice(d.indexOf(',')+1),'base64'),h=Buffer.alloc(4),k=Buffer.alloc(4);h.writeUInt32LE(j.length);k.writeUInt32LE(q.length);await w(Buffer.concat([h,j,k,q]))}
+await b.close();if(bad)process.exit(1)})().catch(e=>{console.error(e);process.exit(1)});
