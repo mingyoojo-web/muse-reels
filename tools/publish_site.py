@@ -13,6 +13,9 @@ An item may carry "story" (the person's Korean name, e.g. 박열); without it th
 Each video also gets a small watch copy (432x768, about 2 to 3 MB) and a cover picture in w/*.bin, encrypted the same
 way, with their keys inside the history record. The dashboard's person stickers open these, so an episode can still be
 watched after the full file has left the site. index.small lists the copies that exist.
+Every video has a cover (thumbnail): "thumb" in the item is a 1080x1920 JPEG made by ../thumbs/thumb.py. The full picture
+goes to t/*.bin (the page's "Download cover" button), a 432x768 copy is the picture shown on the page; both stay for good.
+--thumbs-only adds or replaces only the covers of episodes that are already on the site (items: date, story, ep, lang, thumb).
 Space: GitHub Pages allows 1 GB. Above SITE_MB the oldest full files go first (never those of the last 2 days or
 later), then the oldest watch copies (their covers stay)."""
 import argparse, base64, datetime as dt, hashlib, json, os, secrets, subprocess, sys, tempfile
@@ -86,21 +89,48 @@ def seal(site, sub, data):
     return dict(f=name, k=b64(key), iv=b64(iv), size=len(data))
 
 
-def add_small(site, index, record, src):
-    """The watch copy and the cover picture for the dashboard's person tabs."""
+def ident(r):
+    return hashlib.sha256(f"{r['date']}|{r['story']}|{r['ep']}|{r['lang']}".encode()).hexdigest()[:20]
+
+
+def add_thumb(site, index, record, jpg, small=True):
+    """The cover: the full picture for Instagram, and (small) the copy the page shows in place of a frame of the video."""
+    data = open(jpg, 'rb').read(); w, h = map(int, subprocess.check_output(
+        ['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', jpg], text=True).strip().split(',')[:2])
+    if data[:2] != b'\xff\xd8' or (w, h) != (1080, 1920) or len(data) > 8e6:   # Instagram: JPEG, 9:16, at most 8 MB
+        raise SystemExit(f'cover {jpg}: needs a JPEG of 1080x1920 under 8 MB, is {w}x{h}, {len(data) / 1e6:.1f} MB')
+    record['thumb'] = seal(site, 't', data); i = ident(record)
+    index['thumbs'] = [x for x in index.get('thumbs', []) if x['id'] != i] + [dict(id=i, d=record['date'], f=[record['thumb']['f']])]
+    if small:
+        record['cover'] = seal(site, 'w', cover_copy(jpg))
+        for x in index.setdefault('small', []):
+            if x['id'] == i:
+                x['f'] = x['f'][:-1] + [record['cover']['f']]; break   # f = [video, cover]
+        else:
+            index['small'].append(dict(id=i, d=record['date'], f=[record['cover']['f']]))
+
+
+def cover_copy(jpg):
+    return subprocess.check_output(['ffmpeg', '-v', 'error', '-i', jpg, '-frames:v', '1', '-vf', 'scale=432:768:flags=area', '-q:v', '4', '-f', 'image2pipe', '-c:v', 'mjpeg', '-'])
+
+
+def add_small(site, index, record, src, thumb=None):
+    """The watch copy and the cover picture for the dashboard's person tabs. The cover is the thumbnail; without one, a frame of the video."""
     with tempfile.TemporaryDirectory() as tmp:
         mp4, jpg = os.path.join(tmp, 's.mp4'), os.path.join(tmp, 's.jpg')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', 'scale=432:768:flags=area,hqdn3d=2:1.5:5:5',
                         '-c:v', 'libx264', '-preset', 'medium', '-crf', '29', '-maxrate', '250k', '-bufsize', '1500k',
                         '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ac', '1', '-b:a', '48k', '-movflags', '+faststart', mp4], check=True)
         dur = probe(mp4)[0]
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(min(COVER_AT, dur / 2)), '-i', src, '-frames:v', '1',
-                        '-vf', 'scale=432:768:flags=area', '-q:v', '6', jpg], check=True)
+        if thumb:
+            open(jpg, 'wb').write(cover_copy(thumb))
+        else:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(min(COVER_AT, dur / 2)), '-i', src, '-frames:v', '1',
+                            '-vf', 'scale=432:768:flags=area', '-q:v', '6', jpg], check=True)
         record['small'] = dict(seal(site, 'w', open(mp4, 'rb').read()), dur=round(dur, 1))
         record['cover'] = seal(site, 'w', open(jpg, 'rb').read())
-    ident = hashlib.sha256(f"{record['date']}|{record['story']}|{record['ep']}|{record['lang']}".encode()).hexdigest()[:20]
-    index['small'] = [x for x in index.get('small', []) if x['id'] != ident]
-    index['small'].append(dict(id=ident, d=record['date'], f=[record['small']['f'], record['cover']['f']]))
+    index['small'] = [x for x in index.get('small', []) if x['id'] != ident(record)]
+    index['small'].append(dict(id=ident(record), d=record['date'], f=[record['small']['f'], record['cover']['f']]))
     return record['small']['size']
 
 
@@ -108,7 +138,7 @@ def keep_space(site, index):
     """Stay under SITE_MB: oldest full files first (not the last 2 days or later), then the oldest watch copies (their covers stay)."""
     size = lambda f: os.path.getsize(os.path.join(site, f)) if os.path.exists(os.path.join(site, f)) else 0
     index.setdefault('small', [])
-    total = sum(size(x['v']) + size(x['e']) for x in index['entries']) + sum(size(f) for x in index['small'] for f in x['f'])
+    total = sum(size(x['v']) + size(x['e']) for x in index['entries']) + sum(size(f) for x in index['small'] + index.get('thumbs', []) for f in x['f'])
     recent = (dt.date.today() - dt.timedelta(days=2)).isoformat()
     for old in sorted((x for x in index['entries'] if x['d'] < recent), key=lambda x: x['d']):
         if total <= SITE_MB * 1e6:
@@ -126,6 +156,7 @@ def main():
     ap.add_argument('site'); ap.add_argument('pubkey'); ap.add_argument('items')
     ap.add_argument('--keep-days', type=int, default=5)
     ap.add_argument('--history-only', action='store_true', help='only add a history record (items need no video)')
+    ap.add_argument('--thumbs-only', action='store_true', help='only add or replace the covers of episodes already on the site')
     a = ap.parse_args()
     pub = serialization.load_pem_public_key(open(a.pubkey, 'rb').read())
     os.makedirs(os.path.join(a.site, 'v'), exist_ok=True)
@@ -133,6 +164,15 @@ def main():
     idx_path = os.path.join(a.site, 'index.json')
     index = json.load(open(idx_path)) if os.path.exists(idx_path) else {'v': 1, 'entries': []}
     items = json.load(open(a.items))
+    if a.thumbs_only:
+        records = []
+        for it in items:
+            r = dict(date=it['date'], story=story_of(it), ep=it['ep'], lang=str(it['lang']).upper())
+            if not any(x['id'] == ident(r) for x in index.get('small', [])):
+                raise SystemExit(f'not on the site: {r}')
+            add_thumb(a.site, index, r, it['thumb']); records.append(r)
+        add_history(a.site, pub, index, records)
+        return finish(a, index, idx_path)
     tmp = tempfile.mkdtemp()
     records = [dict(date=it['date'], series=it['series'], arc=it.get('arc', ''), story=story_of(it), ep=it['ep'],
                     lang=str(it['lang']).upper(), title=it.get('title', ''),
@@ -147,11 +187,15 @@ def main():
             print(f"WARNING {it['series']} Ep {it['ep']}: hashtags should be 5 to 8, {first} first: {' '.join(tags)}")
         if not it.get('next') and not a.history_only:
             print(f"WARNING {it['series']} Ep {it['ep']}: no 'next' (the Next:/Próximo: line that ends the post)")
+        if not it.get('thumb') and not a.history_only:
+            print(f"WARNING {it['series']} Ep {it['ep']}: no 'thumb' (every video needs its cover, see thumbs/README.md)")
     for it, rec in zip(items, records) if not a.history_only else []:
         ready = os.path.join(tmp, 'ready.mp4')
         how = shrink(it['video'], ready)
         data = open(ready, 'rb').read()
-        watch = add_small(a.site, index, rec, it['video'])
+        watch = add_small(a.site, index, rec, it['video'], it.get('thumb'))
+        if it.get('thumb'):
+            add_thumb(a.site, index, rec, it['thumb'], small=False)
         vkey, viv = AESGCM.generate_key(256), os.urandom(12)
         vname = 'v/' + secrets.token_hex(16) + '.bin'
         with open(os.path.join(a.site, vname), 'wb') as f:
@@ -173,18 +217,22 @@ def main():
                                      d=it['date'], e=ename, v=vname, k=b64(pub.encrypt(ekey, OAEP))))
         print(f"added {fname}: {len(data)/1e6:.1f} MB ({how}), watch copy {watch/1e6:.1f} MB")
     add_history(a.site, pub, index, records)
+    finish(a, index, idx_path)
+
+
+def finish(a, index, idx_path):
     # retention: drop entries older than keep-days, and any file no entry uses
     cutoff = (dt.date.today() - dt.timedelta(days=a.keep_days)).isoformat()
     index['entries'] = [x for x in index['entries'] if x['d'] >= cutoff]
     keep_space(a.site, index)
-    used = {x['e'] for x in index['entries']} | {x['v'] for x in index['entries']} | {f for x in index['small'] for f in x['f']}
-    for sub in ('v', 'e', 'w'):
+    used = {x['e'] for x in index['entries']} | {x['v'] for x in index['entries']} | {f for x in index['small'] + index.get('thumbs', []) for f in x['f']}
+    for sub in ('v', 'e', 'w', 't'):
         for n in os.listdir(os.path.join(a.site, sub)) if os.path.isdir(os.path.join(a.site, sub)) else []:
             if f'{sub}/{n}' not in used:
                 os.remove(os.path.join(a.site, sub, n)); print('removed', f'{sub}/{n}')
     index['updated'] = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     json.dump(index, open(idx_path, 'w'), indent=0)
-    print('entries', len(index['entries']))
+    print('entries', len(index['entries']), '| covers', len(index.get('thumbs', [])))
 
 if __name__ == '__main__':
     main()

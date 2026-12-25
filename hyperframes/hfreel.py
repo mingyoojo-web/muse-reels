@@ -501,6 +501,9 @@ window.__timelines["main"] = gsap.timeline({{ paused: true }});
         return self.ep.get('site_arc', self.cfg['arc'])
 
     def render(self):
+        sys.path.insert(0, os.path.join(HERE, '..', 'thumbs'))
+        import thumb, first_frame   # the cover becomes the first frame (../thumbs/README.md); made now, so a missing one stops here
+        cover = thumb.cover(self.modname, self.n, self.lang)
         npx = ['npx', '--prefix', HF_NPM, 'hyperframes']
         r = subprocess.run(npx + ['lint'], cwd=self.proj, capture_output=True, text=True)
         tail = (r.stdout + r.stderr).strip().splitlines()[-1:]
@@ -513,8 +516,9 @@ window.__timelines["main"] = gsap.timeline({{ paused: true }});
         os.makedirs(FINAL, exist_ok=True)
         out = os.path.join(FINAL, self.final_name())
         tmp = os.path.join(FINAL, f'.tmp_{self.tag}.mp4')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-maxrate', '4M',
-                        '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-i', cover, '-filter_complex',
+                        first_frame.PUT + ';[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[s]', '-map', '[v]', '-map', '[s]', '-c:v', 'libx264',
+                        '-preset', 'veryfast', '-crf', '21', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
                         '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', tmp], check=True)
         os.replace(tmp, out)
         os.remove(raw)

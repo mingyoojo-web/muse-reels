@@ -4,11 +4,12 @@ shouting 대한독립만세). Free and local: canvas + WebGL in headless Chrome,
   python3 newsreel.py <module> <en|es> <n> plan      narrate (cached), check the 8 slots, write plan.json + mix.wav, print the shots
   python3 newsreel.py <module> <en|es> <n> stills    one still per shot -> <project>/sheet_*.jpg (look at all of them)
   python3 newsreel.py <module> <en|es> <n> film      film one part per call-free worker, resume where it stopped, then join -> final mp4
+The episode's cover (thumb=dict(...), see ../thumbs/README.md) becomes the first frame of the final file; without it the plan stops.
 Modules are the hf_*.py episode modules in ../hyperframes (same format, same script8 check). See README.md for the shot tags."""
 import hashlib, json, math, os, re, subprocess, sys, time
 import numpy as np, soundfile as sf
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'hyperframes'), os.path.join(HERE, '..', 'scripts')]
-import hfreel
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'hyperframes'), os.path.join(HERE, '..', 'scripts'), os.path.join(HERE, '..', 'thumbs')]
+import hfreel, thumb, first_frame
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
 SR, FPS, PART = 48000, 30, 300
 OUT = os.environ.get('NR_BUILD', '/home/claude/nr/build'); FINAL = hfreel.FINAL
@@ -158,7 +159,7 @@ class Reel:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', f'volume={-13.6 - I:.2f}dB,alimiter=limit=0.68:attack=2:release=90:level=disabled', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(self.dir, 'mix.wav')], check=True)
 
     def plan(self):
-        S, titles, caps = self.shots(); b, c = self.ep['next']; photo = None
+        thumb.need(self.e.modname, self.n); S, titles, caps = self.shots(); b, c = self.ep['next']; photo = None
         if any(s['k'] == 'photo' for s in S):
             key = next(s['a'][0] for s in S if s['k'] == 'photo'); photo = next((p for d in hfreel.PHOTO_DIRS for p in [os.path.join(d, key + '.jpg')] if os.path.exists(p)), None)
             if not photo: raise SystemExit(f'photo missing: {key}.jpg (looked in {hfreel.PHOTO_DIRS})')
@@ -199,9 +200,9 @@ class Reel:
             if f.startswith('part_') and os.path.join(self.dir, f) not in [name(a) for a, _ in parts]: os.remove(os.path.join(self.dir, f))
         L = os.path.join(self.dir, 'list.txt'); open(L, 'w').write(''.join(f"file '{name(a)}'\n" for a, _ in parts)); os.makedirs(FINAL, exist_ok=True); out = os.path.join(FINAL, self.e.final_name()); tmp = os.path.join(FINAL, f'.tmp_{self.e.tag}.mp4')
         # two passes: the site copies files up to 20 MB as they are, and the grain needs the bits in the crowd shots
-        v = ['-c:v', 'libx264', '-preset', 'faster', '-b:v', f'{int(19.0 * 8388.608 / self.total - 165)}k', '-maxrate', '5500k', '-bufsize', '11000k', '-g', '60', '-pix_fmt', 'yuv420p', '-passlogfile', os.path.join(self.dir, 'x264')]; src = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', L]
-        subprocess.run(src + ['-an'] + v + ['-pass', '1', '-f', 'mp4', '/dev/null'], check=True)
-        subprocess.run(src + ['-i', os.path.join(self.dir, 'mix.wav'), '-map', '0:v', '-map', '1:a'] + v + ['-pass', '2', '-c:a', 'aac', '-b:a', '160k', '-t', str(self.total), '-movflags', '+faststart', tmp], check=True); os.replace(tmp, out); print('final:', out, round(os.path.getsize(out) / 1e6, 1), 'MB')
+        v = ['-c:v', 'libx264', '-preset', 'faster', '-b:v', f'{int(19.0 * 8388.608 / self.total - 165)}k', '-maxrate', '5500k', '-bufsize', '11000k', '-g', '60', '-pix_fmt', 'yuv420p', '-passlogfile', os.path.join(self.dir, 'x264')]; src = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', L, '-i', thumb.cover(self.e.modname, self.n, self.lang)]; put = ['-filter_complex', first_frame.PUT, '-map', '[v]']   # the cover is frame 0
+        subprocess.run(src + put + ['-an'] + v + ['-pass', '1', '-f', 'mp4', '/dev/null'], check=True)
+        subprocess.run(src + ['-i', os.path.join(self.dir, 'mix.wav')] + put + ['-map', '2:a'] + v + ['-pass', '2', '-c:a', 'aac', '-b:a', '160k', '-t', str(self.total), '-movflags', '+faststart', tmp], check=True); os.replace(tmp, out); print('final:', out, round(os.path.getsize(out) / 1e6, 1), 'MB')
 
 
 if __name__ == '__main__':

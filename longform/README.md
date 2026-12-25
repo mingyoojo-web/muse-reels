@@ -30,7 +30,7 @@ Copy `ahn/`, then rewrite the files marked with a star. The others are the engin
 6. `efectos.py` the effects, `sonidos.py` * where they go, `musica.py` * the score, `mezcla.py` the mix. It prints the lines where the voice stands out least: keep them all above 8 dB. Target −14 LUFS, true peak below −1.
 7. `textos.py` * labels; it also writes the subtitles (burnt in and `subtitulos.srt`).
 8. `python3 revisar.py 1.5 657 3` contact sheets of the whole film with its texts. Read them all before the final encode. `legible.py` lists the subtitles that stand on the brightest and busiest pictures, `oidomezcla.py` what a speech recogniser hears in the finished mix (81 of 1,567 words differ in the first film, nearly all of them names).
-9. `bash final.sh 26.5 "Title.mp4"` two halves at once, then the sound. About 30 minutes, about 350 MB. Send the file, the .srt, two thumbnails (`miniaturas.py`, scenes in `esc9.js` *) and a text file with title, description, chapters, sources, tags and a comment to pin.
+9. `bash final.sh 26.5 "Title.mp4"` two halves at once, then the sound. About 30 minutes, about 350 MB. Send the file, the .srt, three thumbnails (`miniaturas.py`: backgrounds in `esc9.js` *, headline strips from `../thumbs`; the topic big, always, see `../thumbs/README.md`) and a text file with title, description, chapters, sources, tags and a comment to pin.
 
 ## What we learned
 

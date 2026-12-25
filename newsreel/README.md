@@ -27,6 +27,7 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 - `music=[(line, piece), ...]`: from that line on, `story`, `tension`, `rise`, or `None` for silence.
 - `hold={line: seconds}`: extra time after a line, for example to let a shout be heard.
 - `post=dict(caption=..., hashtags=..., next=...)`: the post text for the site and the sheet.
+- `thumb=dict(head=[...], place=..., pic=...)`: the cover (`../thumbs/README.md`). `plan` stops without it; `film` makes it the first frame of the final file.
 
 ## Shot tags: `kind:arg|arg!modifier#LABEL`
 
