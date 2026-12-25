@@ -111,7 +111,7 @@ EN = dict(
             slots=[1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 7, 8], hold={1: .3, 4: .5, 5: .6, 10: .7},
             music=[(0, 'story'), (4, 'tension'), (6, None), (7, 'tension'), (10, 'story'), (11, 'tension')],
             post=dict(
-                caption="Shanghai, 1932. Over breakfast, Yun Bong-gil offers Kim Gu his new watch for Kim's old one. Hours later Yun throws a bomb at a Japanese army ceremony, and Japan puts a price on Kim's head.\n\nWatch: Assassination (2015)\n\nSources: Encyclopedia of Korean Culture (Academy of Korean Studies), Weekly Kyunghyang, Seoul Shinmun, Kim Gu's memoir Baekbeom Ilji. The drawings and the narration are recreated with AI.",
+                caption="Shanghai, 1932. Over breakfast, Yun Bong-gil offers Kim Gu his new watch for Kim's old one. Hours later Yun throws a bomb at a Japanese army ceremony, and Japan puts a price on Kim's head.\n\nWatch: Assassination (2015)\n\nSources: Encyclopedia of Korean Culture (Academy of Korean Studies), Weekly Kyunghyang, Seoul Shinmun, Kim Gu's memoir Baekbeom Ilji. The photo is real (1949). The drawings and the narration are recreated with AI.",
                 hashtags="#TrueStoryKorea #KoreanHistory #KimGu #YunBonggil #Shanghai #Korea",
                 next="Next: EP 5, The Bullet Near His Heart"),
             lines=[
@@ -147,7 +147,7 @@ EN = dict(
             music=[(0, 'tension'), (2, 'story'), (4, 'tension'), (7, None), (8, 'story'), (12, 'tension')],
             post=dict(
                 caption="Changsha, China, 1938. A gunman walks into a meeting of Korean independence groups and shoots Kim Gu in the chest. Doctors leave him by the door to die. Four hours later he is still breathing. In 1945 he finally goes home, but not the way he wanted.\n\nWatch: Assassination (2015)\n\nSources: Encyclopedia of Korean Culture (Academy of Korean Studies), Weekly Kyunghyang, Seoul Shinmun, Kim Gu's memoir Baekbeom Ilji. The photo is real (1949). The drawings and the narration are recreated with AI.",
-                hashtags="#TrueStoryKorea #KoreanHistory #KimGu #Changsha #Korea #1945",
+                hashtags="#TrueStoryKorea #KoreanHistory #KimGu #Changsha #Korea #Baekbeom",
                 next="Next: EP 6, The Last Sunday"),
             lines=[
                 ("Changsha, China, [1938]. A man bursts into a meeting and shoots Kim Gu [in the chest].", ["K24"],
@@ -278,7 +278,7 @@ ES = dict(
             slots=[1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 7, 8], hold={1: .2, 4: .4, 5: .5, 10: .6},
             music=[(0, 'story'), (4, 'tension'), (6, None), (7, 'tension'), (10, 'story'), (11, 'tension')],
             post=dict(
-                caption="Shanghái, 1932. En el desayuno, el joven coreano Yun Bong-gil le ofrece a Kim Gu su reloj nuevo a cambio del viejo. Horas después, Yun lanza una bomba en un acto del ejército japonés, y Japón pone precio a la cabeza de Kim.\n\nPara ver: Assassination (2015)\n\nFuentes: Enciclopedia de la Cultura Coreana (Academy of Korean Studies), Weekly Kyunghyang, Seoul Shinmun, memorias de Kim Gu (Baekbeom Ilji). Los dibujos y la narración están recreados con IA.",
+                caption="Shanghái, 1932. En el desayuno, el joven coreano Yun Bong-gil le ofrece a Kim Gu su reloj nuevo a cambio del viejo. Horas después, Yun lanza una bomba en un acto del ejército japonés, y Japón pone precio a la cabeza de Kim.\n\nPara ver: Assassination (2015)\n\nFuentes: Enciclopedia de la Cultura Coreana (Academy of Korean Studies), Weekly Kyunghyang, Seoul Shinmun, memorias de Kim Gu (Baekbeom Ilji). La foto es real (1949). Los dibujos y la narración están recreados con IA.",
                 hashtags="#HistoriaRealCorea #HistoriaDeCorea #KimGu #YunBonggil #Shanghái #Corea",
                 next="Próximo: EP 5, La bala junto al corazón"),
             lines=[

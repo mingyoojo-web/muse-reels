@@ -77,6 +77,15 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `jail`, `jail:close`, `jail:father` | a man of the 1890s in a cell, from behind; an old man |
 | `lesson`, `meal`, `clothes`, `clothes:open`, `dig`, `dig:out`, `over` | teaching prisoners; food under the bars; the spike in the clothes; lifting the floor; over the wall |
 | `harbor` | prisoners tied at the waist carry earth up planks |
+| `led:plain`, `led:suit`, `road:suit`, `court:man`, `jail:plain`, `jail:close\|plain` | the same scenes with a man without a topknot (after about 1900) or in a western suit |
+| `interro` | questioning: a lamp over an empty chair, two officers (use it for torture; nothing is shown) |
+| `hanja:swap`, `hanja:pen`, `records` | 金龜 becomes 金九; 白凡 (font `kr3-900.woff2`, only 金龜九白凡); a line ruled out of a register |
+| `breakfast`, `watches`, `watches:swap`, `watches:one` | two men at a table by a window; a new and an old pocket watch, trading places, the new one alone |
+| `park`, `park:blast`, `park:after` | an army ceremony from behind the crowd; flash; smoke |
+| `car`, `car:day`, `boat`, `plane`, `phone` | 1930s car at night or by day; a covered boat on a canal; a transport plane; a ringing telephone |
+| `meeting`, `meeting:shot`, `meeting:door`, `meeting:empty` | a meeting room; the door opens, flash, dark; a shape in the door; empty chairs |
+| `hospital`, `hospital:near`, `hospital:lit`, `telegram`, `clock`, `chest` | a stretcher by the entrance; nearer; a doctor comes; a telegram; four hours pass (1 to 5); an x-ray with a bullet by the heart |
+| `soldiers`, `villa`, `villa:night`, `villa:officer` | soldiers in rows from behind; a two-storey house by day, watched at night, an officer walking up to it (Seoul 1949) |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
