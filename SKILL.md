@@ -237,7 +237,7 @@ EPISODES = {
 
 ## 게시 패키지 (편마다, 영어·스페인어 각각)
 
-- 커버: "[Series] · EP N · Title"
+- 커버(썸네일): 주제가 가장 크게 보이는 그림 한 장(`thumbs/README.md`). 영어와 스페인어를 따로 만들고, 같은 그림을 영상의 첫 프레임과 사이트의 '커버 받기'에 쓴다. 유튜브 긴 영상도 항상 썸네일을 함께 만든다.
 - 제목: "True Story Korea · [시리즈] · EP [번호] · [제목]" / "Historia real Corea · [시리즈] · EP [번호] · [제목]" (`script8.post_title`)
 - 캡션은 이 순서로: 대본 요약 2~3줄 → "Watch: 영화 (연도)" / "Para ver: …"(영화가 있을 때만) → "Sources: …" / "Fuentes: …" → 해시태그 5~8개(#TrueStoryKorea / #HistoriaRealCorea가 첫 번째) → "Next: 제목" / "Próximo: …". 사이트 항목은 caption(요약, 영화, 출처), hashtags, next 세 칸으로 넣고, 사이트가 이 순서로 붙여 보여 준다.
 - AI 정보 라벨: AI 나레이션이 들어간 영상은 게시할 때 'AI 정보' 라벨을 켠다. 메타는 디지털로 만들거나 바꾼, 실제처럼 들리는 오디오가 든 콘텐츠에 라벨을 요구한다(근거: https://help.instagram.com/761121959519495). 2026년 12월부터 인스타그램은 라벨 없는 사실적 AI 콘텐츠를 추천에서 뺄 수 있다(근거: https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/).
