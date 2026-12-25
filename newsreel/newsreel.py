@@ -103,6 +103,14 @@ class Reel:
             while s + t < d['e']: F.append((s + t, '@step' if k != 'march' else '@steps', .42 if k == 'stairs' else .30)); t += .49 if k == 'march' else .54
         if k in ('paper', 'card'): F.append((s + .15, '@paper', .4))
         if k == 'card': F.append((s + .06, '@thump', .45))
+        if k == 'park' and a[:1] == ['blast']: F += [(s + .12, '@shot', .7), (s + .12, '@slam', .8)]
+        if k == 'meeting' and a[:1] == ['shot']: F += [(s + .27, '@shot', .6), (s + .02, '@creak', .3)]
+        if k == 'phone': F += [(s + t, '@bell', .22) for t in (0, .12, .24, .36, .48, .6) if s + t < d['e']]
+        if k == 'car' or k == 'plane': F.append((s, '@tram' if k == 'car' else '@wind', .35))
+        if k in ('watches', 'clock'):
+            t = .1
+            while s + t < d['e']: F.append((s + t, '@tick', .5)); t += .5
+        if k in ('hanja', 'telegram', 'records'): F.append((s + .1, '@paper', .35))
         if k == 'fallen': F.append((s, '@wind', .5))
 
     def fxwav(self, name, r):
@@ -121,6 +129,7 @@ class Reel:
             for _ in range(1 if name == '@step' else 14): m = int(r.uniform(.05, .11) * SR); i = 0 if name == '@step' else int(r.uniform(0, .10) * SR); x[i:i + m] += bp(r.standard_normal(m), 180, 2200) * np.exp(-np.arange(m) / SR * 40) * (1 if name == '@step' else .35)
             return x
         if name == '@paper': u = T(.7); return bp(nz(.7), 1500, 8000) * np.interp(u, (0, .1, .22, .3, .5, .7), (0, 1, .2, .8, .3, 0)) * .5
+        if name == '@tick': u = T(.06); return bp(nz(.06), 2500, 7000) * np.exp(-u * 160) + .4 * np.sin(2 * np.pi * 2100 * u) * np.exp(-u * 120)
         if name == '@wind': u = T(4.); return flt(nz(4.), 420, 'low') * np.interp(u, (0, .8, 3, 4), (0, 1, .7, 0)) * 1.5
         raise SystemExit('unknown sound ' + name)
 
