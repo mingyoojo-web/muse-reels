@@ -112,7 +112,8 @@ class Reel:
             t = .1
             while s + t < d['e']: F.append((s + t, '@tick', .5)); t += .5
         if k in ('hanja', 'telegram', 'records'): F.append((s + .1, '@paper', .35))
-        if k == 'fallen': F.append((s, '@wind', .5))
+        if k in ('fallen', 'beach', 'deck', 'cargo', 'pallet'): F.append((s, '@wind', .5))
+        if k == 'pallet': F.append((s + .2, '@creak', .35))
 
     def fxwav(self, name, r):
         T = lambda s: np.arange(int(s * SR)) / SR; nz = lambda s: r.standard_normal(int(s * SR)); bp = lambda x, a, b: flt(x, [a, b], 'band')

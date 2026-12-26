@@ -39,7 +39,7 @@ ES = dict(..., thumb=dict(who='KIM GU'),  episodes={6: dict(..., thumb=dict(head
    Light behind a dark shape reads best. Not a wide scene with many small things, except a crowd that is itself the topic.
 3. **Place and year** in the label, in the language of the cover. `who` is the person (an event arc: the event, `HUNGNAM`).
 4. **Colour**: one per arc, not used by the last three. Used so far: 안중근 `#d3261a`, 사도세자 `#0f8a5f`, 단종 `#7a3ccf`, 박열 `#ee6a16`, 이순신 `#0aa0a3`,
-   유관순 `#1d56d8`, 김구 `#f5b400` with ink `#15100d`. Next, 흥남철수: `#35a7e0` with ink `#08131c`. Bright colours take the dark ink, dark ones the cream default.
+   유관순 `#1d56d8`, 김구 `#f5b400` with ink `#15100d`. 흥남철수 `#35a7e0` with ink `#08131c`. Bright colours take the dark ink, dark ones the cream default.
 5. **Look at look.jpg.** Full size: no letter cut, no face or main object under a strip or the label, accents right. Small (the row
    below): is the topic readable, and is the picture understood without the caption? If not, change the picture or the words, not the size.
 

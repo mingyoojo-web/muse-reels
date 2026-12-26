@@ -87,6 +87,14 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `meeting`, `meeting:shot`, `meeting:door`, `meeting:empty` | a meeting room; the door opens, flash, dark; a shape in the door; empty chairs |
 | `hospital`, `hospital:near`, `hospital:lit`, `telegram`, `clock`, `chest` | a stretcher by the entrance; nearer; a doctor comes; a telegram; four hours pass (1 to 5); an x-ray with a bullet by the heart |
 | `soldiers`, `villa`, `villa:night`, `villa:officer` | soldiers in rows from behind; a two-storey house by day, watched at night, an officer walking up to it (Seoul 1949) |
+| `beach`, `beach:near` | December 1950: a crowd with bundles from behind on a snowy beach, cargo ships off the shore |
+| `cargo`, `cargo:sail`, `cargo:crowd`, `cargo:night` | the cargo ship at anchor; moving out; with people packed on deck; at night |
+| `pallet`, `hold:empty`, `hold:fill`, `hold` | people lowered on a wooden pallet; looking down into the hold: empty, filling, full |
+| `drums`, `drums:fire`, `drums:near`, `drums:out` | the dark lower hold with fuel drums; a small fire on a drum; closer; put out |
+| `mine`, `deck`, `bridge`, `bridge:sea`, `port` | a sea mine under the ship; packed open deck; the captain from behind, with the crowd or only the sea outside; Busan harbour full of people at night |
+| `route:half\|HUNGNAM\|BUSAN`, `route:full\|HUNGNAM\|BUSAN` | the sea route on the map |
+| `split`, `split:PYONGYANG\|SEOUL` | Korea with the 1948 line across the middle |
+| `pane` | a window with two bullet marks (Kim Gu's room, 1949) |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
