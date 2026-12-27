@@ -93,6 +93,15 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `drums`, `drums:fire`, `drums:near`, `drums:out` | the dark lower hold with fuel drums; a small fire on a drum; closer; put out |
 | `mine`, `deck`, `bridge`, `bridge:sea`, `port` | a sea mine under the ship; packed open deck; the captain from behind, with the crowd or only the sea outside; Busan harbour full of people at night |
 | `route:half\|HUNGNAM\|BUSAN`, `route:full\|HUNGNAM\|BUSAN` | the sea route on the map |
+| `hop:BUSAN\|GEOJE`, `isle`, `isle:people` | the short way to Geoje on the map; the island with no dock, the ship offshore; the beach full of people |
+| `sides`, `sides:near` | a landing ship tied to the cargo ship in a swell, people lowered between them; the gap of water |
+| `babies`, `babies:near` | five babies in blankets under a lamp (bundles, no faces) |
+| `plea`, `plea:near`, `plea:three` | a civilian in front of a general, both from behind, a wall map; closer; a colonel stands with him |
+| `trek`, `depot`, `depot:near` | refugees walking along a railway in snow; a station at night with a huge crowd |
+| `blast`, `blast:after` | a harbour blown up, seen from the sea; smoke and an empty quay |
+| `abbey`, `abbey:night`, `monk:door`, `monk:dish`, `monk:bell`, `monk:pray` | an abbey on a hill; a monk from behind: in a doorway, washing dishes, ringing the bell, kneeling |
+| `choir`, `choir:empty`, `monks` | a chapel with few monks left; empty with a candle; Korean monks with suitcases walking up |
+| `raid`, `raid:near` | a landing ship in a storm; young fighters from behind, a dark shore ahead (Jangsari, September 1950) |
 | `split`, `split:PYONGYANG\|SEOUL` | Korea with the 1948 line across the middle |
 | `pane` | a window with two bullet marks (Kim Gu's room, 1949) |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |

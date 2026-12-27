@@ -112,8 +112,12 @@ class Reel:
             t = .1
             while s + t < d['e']: F.append((s + t, '@tick', .5)); t += .5
         if k in ('hanja', 'telegram', 'records'): F.append((s + .1, '@paper', .35))
-        if k in ('fallen', 'beach', 'deck', 'cargo', 'pallet'): F.append((s, '@wind', .5))
-        if k == 'pallet': F.append((s + .2, '@creak', .35))
+        if k in ('fallen', 'beach', 'deck', 'cargo', 'pallet', 'isle', 'sides', 'trek', 'abbey', 'raid'): F.append((s, '@wind', .5))
+        if k == 'blast' and a[:1] != ['after']: F += [(s + t, '@slam', .8) for t in (.10, .42, .78, 1.15, 1.5) if s + t < d['e']]
+        if k == 'monk' and a[:1] == ['bell']: F += [(s + t, '@bell', .16) for t in (.3, 1.35) if s + t < d['e']]
+        if k in ('trek', 'monks'): F += [(s + .1 + i * .5, '@step', .26) for i in range(8) if s + .1 + i * .5 < d['e']]
+        if k == 'depot': F.append((s, '@tram', .3))
+        if k in ('pallet', 'sides'): F.append((s + .2, '@creak', .35))
 
     def fxwav(self, name, r):
         T = lambda s: np.arange(int(s * SR)) / SR; nz = lambda s: r.standard_normal(int(s * SR)); bp = lambda x, a, b: flt(x, [a, b], 'band')
