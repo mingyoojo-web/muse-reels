@@ -102,6 +102,18 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `abbey`, `abbey:night`, `monk:door`, `monk:dish`, `monk:bell`, `monk:pray` | an abbey on a hill; a monk from behind: in a doorway, washing dishes, ringing the bell, kneeling |
 | `choir`, `choir:empty`, `monks` | a chapel with few monks left; empty with a candle; Korean monks with suitcases walking up |
 | `raid`, `raid:near` | a landing ship in a storm; young fighters from behind, a dark shore ahead (Jangsari, September 1950) |
+| `nails`, `nails:pile`, `nails:gone` | an envelope with a lock of hair and nail clippings; a floor full of envelopes; an empty crate (Jangsari) |
+| `klass` | an empty classroom, a school cap on a desk |
+| `boys`, `boys:captain` | teenage fighters on a deck from behind; their captain watching them, from behind |
+| `stuck`, `stuck:near`, `stuck:night` | a landing ship aground in the surf under fire; seen between pines from the beach; at night |
+| `rope`, `rope:empty`, `rope:pine` | boys going hand over hand through the waves; a cap floating by the rope; the rope tied to a pine |
+| `carry` | a boy with his wounded friend on his back, wading to the ship |
+| `hill`, `hill:top`, `bank`, `bank:night` | climbing a hill; on top of it; fighters lying low behind a bank, by day and at night |
+| `mounds`, `mounds:near` | graves with caps on them, two boys standing by; one grave close |
+| `ration`, `ration:empty` | a small sack of flour and hardtack; the same sack empty |
+| `tanks`, `guns`, `heli`, `span` | tanks on a coast road; a warship firing; a small helicopter flying to a warship; a bridge blown up |
+| `left` | the last boys at the water's edge, arms up, the rescue ship leaving |
+| `front:war\|BUSAN`, `front:decoy\|JANGSARI\|INCHEON` | Korea in September 1950: only the corner around Busan left; a small arrow and a big one on opposite coasts |
 | `split`, `split:PYONGYANG\|SEOUL` | Korea with the 1948 line across the middle |
 | `pane` | a window with two bullet marks (Kim Gu's room, 1949) |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
