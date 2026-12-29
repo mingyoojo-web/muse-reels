@@ -2,6 +2,7 @@
 // node film.js <project dir> part <first frame> <last frame + 1> <out.mp4>
 const path=require('path'),fs=require('fs'),{spawn}=require('child_process');const NPM=process.env.HF_NPM||'/home/claude/hf';
 const pp=require(path.join(NPM,'node_modules/puppeteer-core'));const[,,dir,mode,...a]=process.argv;const plan=JSON.parse(fs.readFileSync(path.join(dir,'plan.json')));if(plan.photoFile)plan.photo='data:image/jpeg;base64,'+fs.readFileSync(plan.photoFile).toString('base64');
+plan.prints={};for(const k in plan.printFiles||{})plan.prints[k]='data:image/jpeg;base64,'+fs.readFileSync(plan.printFiles[k]).toString('base64');
 const chrome=process.env.CHROME||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].find(f=>fs.existsSync(f));
 (async()=>{const b=await pp.launch({executablePath:chrome,headless:'new',protocolTimeout:600000,args:['--no-sandbox','--allow-file-access-from-files','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;const p=await b.newPage();p.on('pageerror',e=>{bad=1;console.log('PAGE ERROR',e.message)});p.on('console',m=>{if(!/GL Driver/.test(m.text()))console.log(m.text())});
 await p.goto('file://'+path.join(__dirname,'page.html'));const info=await p.evaluate(async plan=>{await Promise.all([document.fonts.load('800 40px Archivo'),document.fonts.load('40px Abril','1919'),document.fonts.load('900 40px KR','대한독립만세'),document.fonts.load('900 40px KR2','김창수'),document.fonts.load('900 40px KR3','金龜九白凡')]);return await build(plan)},plan);

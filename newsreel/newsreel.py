@@ -112,10 +112,13 @@ class Reel:
             t = .1
             while s + t < d['e']: F.append((s + t, '@tick', .5)); t += .5
         if k in ('hanja', 'telegram', 'records'): F.append((s + .1, '@paper', .35))
-        if k in ('fallen', 'beach', 'deck', 'cargo', 'pallet', 'isle', 'sides', 'trek', 'abbey', 'raid'): F.append((s, '@wind', .5))
+        if k in ('fallen', 'beach', 'deck', 'cargo', 'pallet', 'isle', 'sides', 'trek', 'abbey', 'raid', 'pole', 'wreck'): F.append((s, '@wind', .5))
         if k == 'blast' and a[:1] != ['after']: F += [(s + t, '@slam', .8) for t in (.10, .42, .78, 1.15, 1.5) if s + t < d['e']]
         if k == 'monk' and a[:1] == ['bell']: F += [(s + t, '@bell', .16) for t in (.3, 1.35) if s + t < d['e']]
         if k in ('trek', 'monks'): F += [(s + .1 + i * .5, '@step', .26) for i in range(8) if s + .1 + i * .5 < d['e']]
+        if k == 'race' or (k == 'stadium' and a[:1] in (['run'], ['tunnel'])): F += [(s + .1 + i * .37, '@step', .30) for i in range(12) if s + .1 + i * .37 < d['e']]
+        if k == 'anchor': F += [(s + .1, '@creak', .4), (s + (d['e'] - s) * .60, '@thump', .6)]
+        if k == 'pows': F += [(s + .1 + i * .5, '@steps', .30) for i in range(8) if s + .1 + i * .5 < d['e']]
         if k == 'depot': F.append((s, '@tram', .3))
         if k in ('pallet', 'sides'): F.append((s + .2, '@creak', .35))
 
@@ -168,7 +171,13 @@ class Reel:
         if any(s['k'] == 'photo' for s in S):
             key = next(s['a'][0] for s in S if s['k'] == 'photo'); photo = next((p for d in hfreel.PHOTO_DIRS for p in [os.path.join(d, key + '.jpg')] if os.path.exists(p)), None)
             if not photo: raise SystemExit(f'photo missing: {key}.jpg (looked in {hfreel.PHOTO_DIRS})')
-        P = dict(fps=FPS, total=self.total, shots=S, caps=caps, titles=titles, beats=self.beats, photoFile=photo, end=dict(a=self.e.words.get('next', 'NEXT EPISODE'), b=b, c=c, d=self.e.cfg['series'].upper()))
+        prints = {}   # print:key shots: one photo of the user per key
+        for s in S:
+            if s['k'] == 'print':
+                key = s['a'][0]; f = next((p for d in hfreel.PHOTO_DIRS for p in [os.path.join(d, key + '.jpg')] if os.path.exists(p)), None)
+                if not f: raise SystemExit(f'photo missing: {key}.jpg (looked in {hfreel.PHOTO_DIRS})')
+                prints[key] = f
+        P = dict(fps=FPS, total=self.total, shots=S, caps=caps, titles=titles, beats=self.beats, photoFile=photo, printFiles=prints, end=dict(a=self.e.words.get('next', 'NEXT EPISODE'), b=b, c=c, d=self.e.cfg['series'].upper()))
         new = json.dumps(P, ensure_ascii=False); pf = os.path.join(self.dir, 'plan.json')
         open(pf, 'w').write(new)
         self.mix(); print(self.e.tag, 'total', self.total, 's, shots', len(S)); long = [(s['k'], round(s['s'], 1), round(s['e'] - s['s'], 1)) for s in S if s['e'] - s['s'] > 4.2 and s['k'] != 'end']

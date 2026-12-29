@@ -116,6 +116,16 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `front:war\|BUSAN`, `front:decoy\|JANGSARI\|INCHEON` | Korea in September 1950: only the corner around Busan left; a small arrow and a big one on opposite coasts |
 | `split`, `split:PYONGYANG\|SEOUL` | Korea with the 1948 line across the middle |
 | `pane` | a window with two bullet marks (Kim Gu's room, 1949) |
+| `anchor` | a knife cuts the anchor rope over the stern (it goes at 60% of the shot) |
+| `pows` | prisoners without caps or rifles walking away on a road, two guards, from behind |
+| `wreck` | a lost landing ship on the sea floor |
+| `print:KEY`, `print:KEY\|x,y,zoom` | one of the user's photos (`scripts/photos/KEY.jpg`) as a print on a desk, whole or nearer at a point (shares of its width and height). Several keys in one episode are fine |
+| `stadium`, `stadium:run`, `stadium:tunnel` | the 1936 stadium (no signs, no flags); the winner from behind on the last straight; seen from the dark gate |
+| `race`, `race:lead`, `race:boy` | many runners from behind; one ahead between spectators; a poor boy running along a frozen river |
+| `podium`, `podium:near` | the medal ceremony from behind, heads bowed |
+| `pole` | the flag of Japan going up (red) |
+| `oak`, `oak:cover` | the winner's chest without a face: the flag of Japan and the small oak tree held low; `cover`: he lifts the tree until it hides the flag (for Sohn EP 2) |
+| `rubber` | rubber shoes tied on with rope |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
