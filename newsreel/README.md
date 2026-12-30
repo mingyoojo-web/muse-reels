@@ -126,6 +126,16 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `pole` | the flag of Japan going up (red) |
 | `oak`, `oak:cover` | the winner's chest without a face: the flag of Japan and the small oak tree held low; `cover`: he lifts the tree until it hides the flag (for Sohn EP 2) |
 | `rubber` | rubber shoes tied on with rope |
+| `erase:flag`, `erase`, `erase:done` | a press photo of the winner's chest (drawn, no face): with the flag of Japan, a brush painting it out, a pale patch |
+| `newsroom`, `newsroom:empty` | two men from behind at a lit newspaper desk with the photo; the same desk with nobody |
+| `rollers`, `rollers:stop` | a newspaper press running; standing still in the dark |
+| `airfield`, `airfield:walk` | a small airliner behind a line of police from behind; a man in a light suit between two of them |
+| `tail` | a man on an evening street, two detectives in hats behind him |
+| `hung`, `lanes` | running shoes on a nail; an empty running track |
+| `speech`, `speech:near` | a wartime hall: students in caps from behind, a small figure on the lit stage |
+| `reporters` | the winner from behind in front of reporters, flashes |
+| `postcard`, `postcard:name` | a card with 슬푸다 (sad); with 손긔졍 KOREAN (font `kr4-900.woff2`, only these letters) |
+| `prize` | something under a cloth in a glass case |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s

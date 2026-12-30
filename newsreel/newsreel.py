@@ -119,6 +119,11 @@ class Reel:
         if k == 'race' or (k == 'stadium' and a[:1] in (['run'], ['tunnel'])): F += [(s + .1 + i * .37, '@step', .30) for i in range(12) if s + .1 + i * .37 < d['e']]
         if k == 'anchor': F += [(s + .1, '@creak', .4), (s + (d['e'] - s) * .60, '@thump', .6)]
         if k == 'pows': F += [(s + .1 + i * .5, '@steps', .30) for i in range(8) if s + .1 + i * .5 < d['e']]
+        if k == 'rollers' and a[:1] != ['stop']: F += [(s + .1 + i * .28, '@rattle', .28) for i in range(14) if s + .1 + i * .28 < d['e'] - .2]
+        if k in ('postcard', 'erase', 'newsroom') and a[:1] != ['flag']: F.append((s + .15, '@paper', .35))
+        if k in ('airfield', 'lanes', 'hung'): F.append((s, '@wind', .45))
+        if k == 'tail' or (k == 'airfield' and a[:1] == ['walk']): F += [(s + .1 + i * .52, '@step', .34) for i in range(8) if s + .1 + i * .52 < d['e']]
+        if k == 'reporters': F += [(s + t, '@flash', .3) for t in (.5, 1.3) if s + t < d['e']]
         if k == 'depot': F.append((s, '@tram', .3))
         if k in ('pallet', 'sides'): F.append((s + .2, '@creak', .35))
 
