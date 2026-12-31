@@ -28,7 +28,7 @@ OAEP = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256()
 TARGET_MB = 20  # well under GitHub's 100 MB file limit and quick to download
 SITE_MB = 900    # everything on the site together; GitHub Pages stops at 1 GB
 COVER_AT = 4.0   # seconds: the hook's text is on screen by then
-STORY_OF = {'ahn jung-geun': '안중근', 'prince sado': '사도세자', 'principe sado': '사도세자', 'príncipe sado': '사도세자',
+STORY_OF = {'yun bong-gil': '윤봉길', 'ahn jung-geun': '안중근', 'prince sado': '사도세자', 'principe sado': '사도세자', 'príncipe sado': '사도세자',
             'king danjong': '단종', 'rey danjong': '단종', 'park yeol': '박열',
             'admiral yi': '이순신', 'almirante yi': '이순신', 'yu gwan-sun': '유관순', 'kim gu': '김구', 'hungnam': '흥남철수', 'jangsari': '장사상륙작전'}
 

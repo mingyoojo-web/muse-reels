@@ -136,6 +136,15 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `reporters` | the winner from behind in front of reporters, flashes |
 | `postcard`, `postcard:name` | a card with 슬푸다 (sad); with 손긔졍 KOREAN (font `kr4-900.woff2`, only these letters) |
 | `prize` | something under a cloth in a glass case |
+| `helmet`, `helmet:near`, `helmet:case`, `helmet:copy`, `helmet:photo` | the ancient Greek helmet on a stand; closer; in a museum with a visitor from behind; the old one and a bright copy; an old picture of it |
+| `twins`, `twins:near` | two small children in blankets on a floor at night (no faces) |
+| `notebook`, `notebook:open` | a notebook that opens; already open (strokes, no readable words) |
+| `vendor` | a vegetable seller from behind with two baskets on a pole, soldiers far down the street (Shanghai 1932) |
+| `cup` | one grave, a small cup being filled |
+| `flask`, `flask:box`, `flask:lift` | a water flask and a tied lunch box on a table; the box; a hand lifts the flask over the crowd (`park` behind) |
+| `park:set` | the stage in the park before the ceremony, one man looking at it from behind |
+| `warship`, `signer`, `signer:cane`, `signer:table` | the deck of a battleship with sailors and a table (1945); a man in a top hat with a cane from behind; his legs; at the table |
+| `markers`, `markers:pull` | a village graveyard with wooden name markers; a man from behind with the markers in his arms, the graves have none |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
