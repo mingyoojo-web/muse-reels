@@ -38,5 +38,45 @@
   "rights": "KOGL Type 1 and CC BY 4.0: credit needed; commercial use and changes allowed. Credit line of the archive: 서울경관기록화 사업, 서울특별시",
   "page": "https://data.si.re.kr/photo/01100229ca1000",
   "file": ""
+ },
+ "yoon": {
+  "en": "PHOTO: SHANGHAI, APRIL 1932, PHOTOGRAPHER UNKNOWN",
+  "es": "FOTO: SHANGHÁI, ABRIL DE 1932, AUTOR DESCONOCIDO",
+  "shows": "Yun Bong-gil with the oath on his chest, before the flag of Korea",
+  "rights": "From 1932; the photographer is not named by the National Institute of Korean History. Given by the user on 2026-12-30",
+  "page": "https://contents.history.go.kr/mphoto/imsi/imageView.do?levelId=mp_001_0010_0070&itemId=mp_001_0010_0070_0160",
+  "file": ""
+ },
+ "yu": {
+  "en": "PHOTO: PRISON RECORD CARD, NATIONAL INSTITUTE OF KOREAN HISTORY",
+  "es": "FOTO: FICHA DE PRISIÓN, NATIONAL INSTITUTE OF KOREAN HISTORY",
+  "shows": "Yu Gwan-sun on her surveillance card (일제감시대상인물카드), about 1919-1920",
+  "rights": "The original card is kept by 국사편찬위원회; Wikimedia Commons lists it as public domain in Korea and Japan. Given by the user on 2026-12-21",
+  "page": "https://www.history.go.kr/board/boardDetail.do?menuId=000000000944&itemId=000000011513&itemIndex=4&totalCount=19",
+  "file": ""
+ },
+ "kimgu": {
+  "en": "PHOTO: 1949, PHOTOGRAPHER UNKNOWN (WIKIMEDIA COMMONS)",
+  "es": "FOTO: 1949, AUTOR DESCONOCIDO (WIKIMEDIA COMMONS)",
+  "shows": "Kim Gu in 1949 (file Kim_Gu_in_1949.jpg)",
+  "rights": "Listed as public domain in Korea. Given by the user on 2026-12-22",
+  "page": "https://commons.wikimedia.org/wiki/File:Kim_Gu_in_1949.jpg",
+  "file": ""
+ },
+ "ahn": {
+  "en": "PHOTO: LÜSHUN PRISON, BEFORE MARCH 1910, PHOTOGRAPHER UNKNOWN",
+  "es": "FOTO: PRISIÓN DE LÜSHUN, ANTES DE MARZO DE 1910, AUTOR DESCONOCIDO",
+  "shows": "Ahn Jung-geun with a prisoner's ribbon",
+  "rights": "Same size as the Wikimedia Commons file (393 x 500), listed as public domain; original prints are at Ryukoku University, Japan. Given by the user",
+  "page": "https://ko.wikipedia.org/wiki/%ED%8C%8C%EC%9D%BC:An_Jung-geun.JPG",
+  "file": ""
+ },
+ "ito": {
+  "en": "PHOTO: ABOUT 1900, PHOTOGRAPHER UNKNOWN (WIKIMEDIA COMMONS)",
+  "es": "FOTO: HACIA 1900, AUTOR DESCONOCIDO (WIKIMEDIA COMMONS)",
+  "shows": "Ito Hirobumi; the colours were added later, by whom is not known",
+  "rights": "Same size as the Wikimedia Commons file (320 x 413), listed as public domain. Given by the user",
+  "page": "https://commons.wikimedia.org/wiki/File:It%C5%8D_Hirobumi.jpg",
+  "file": ""
  }
 }
