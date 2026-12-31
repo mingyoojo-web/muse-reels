@@ -13,6 +13,7 @@ import hfreel, thumb, first_frame
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
 SR, FPS, PART = 48000, 30, 300
 OUT = os.environ.get('NR_BUILD', '/home/claude/nr/build'); FINAL = hfreel.FINAL
+CREDITS = json.load(open(os.path.join(HERE, '..', 'scripts', 'photo_credits.json')))
 OPEN = 10.0      # the wordless opening: wind, one man, the crowd (EP 1 of the arc only)
 TXT = dict(
     en=dict(rule='KOREA UNDER JAPANESE RULE', day='MARCH 1', year='1919', date='MARCH 1, 1919', indep='KOREAN INDEPENDENCE!', viva='LONG LIVE!',
@@ -68,7 +69,9 @@ class Reel:
             for j in range(len(T) - 1):   # shots without a word share the time left before the next fixed one
                 if T[j + 1] <= T[j] + .69: k = next((q for q in range(j + 2, len(T)) if T[q] > T[j] + .7 * (q - j)), None); T[j + 1] = T[j] + ((T[k] if k else l['end'] - l['start']) - T[j]) / ((k or len(T)) - j)
             for j, (tg, a) in enumerate(zip(l['tags'], T)):
-                k, args, mods, label = parse(tg); s0 = l['start'] + a; s1 = l['start'] + T[j + 1] if j + 1 < len(T) else l['end']
+                k, args, mods, label = parse(tg)
+                if 'or' in mods and not self.photo(args[0]): k, args = parse(str(mods['or']))[:2]   # print:key!or=shot: the drawn shot while the photo is not there
+                s0 = l['start'] + a; s1 = l['start'] + T[j + 1] if j + 1 < len(T) else l['end']
                 if 'at' in mods: s0 = S[-1]['e'] = max(S[-1]['s'] + .7, l['end'] - float(mods['at']))   # this shot starts so long before the line ends
                 d = dict(k=k, a=args, s=s0, e=s1)
                 if label: d['tag'] = label
@@ -91,6 +94,8 @@ class Reel:
                     cur.append(w)
                     if i == len(ws) - 1 or re.search(r'[.!?,;:]$', w['text']) or (len(cur) >= 4 and w['text'].lower() not in hfreel.WEAK[self.lang]): caps.append(dict(s=cur[0]['start'] - .05, e=(ws[i + 1]['start'] - .05) if i + 1 < len(ws) else min(ln['end'] - .03, w['end'] + .35), words=[dict(t=q['text'], s=q['start'] - .03, e=q['end']) for q in cur])); cur = []
         caps.sort(key=lambda c: c['s']); return S, titles, caps
+
+    def photo(self, key): return next((p for d in hfreel.PHOTO_DIRS for p in [os.path.join(d, key + '.jpg')] if os.path.exists(p)), None)
 
     def first3(self, S):
         """The first three seconds (the user, 2026-12-31): the cover's headline stays on the picture, a new picture about every second, each landing with a push."""
@@ -197,11 +202,12 @@ class Reel:
                 key = s['a'][0]; f = next((p for d in hfreel.PHOTO_DIRS for p in [os.path.join(d, key + '.jpg')] if os.path.exists(p)), None)
                 if not f: raise SystemExit(f'photo missing: {key}.jpg (looked in {hfreel.PHOTO_DIRS})')
                 prints[key] = f
-        P = dict(fps=FPS, total=self.total, shots=S, caps=caps, titles=titles, beats=self.beats, hook=self.hook, photoFile=photo, printFiles=prints, end=dict(a=self.e.words.get('next', 'NEXT EPISODE'), b=b, c=c, d=self.e.cfg['series'].upper()))
+        P = dict(fps=FPS, total=self.total, shots=S, caps=caps, titles=titles, beats=self.beats, credits={k: CREDITS[k][self.lang] for k in prints if k in CREDITS}, hook=self.hook, photoFile=photo, printFiles=prints, end=dict(a=self.e.words.get('next', 'NEXT EPISODE'), b=b, c=c, d=self.e.cfg['series'].upper()))
         new = json.dumps(P, ensure_ascii=False); pf = os.path.join(self.dir, 'plan.json')
         open(pf, 'w').write(new)
         self.mix(); print(self.e.tag, 'total', self.total, 's, shots', len(S)); long = [(s['k'], round(s['s'], 1), round(s['e'] - s['s'], 1)) for s in S if s['e'] - s['s'] > 4.2 and s['k'] != 'end']
         for s in S: print(f"{s['s']:6.2f} {s['e'] - s['s']:5.2f}  {s['k']}:{'|'.join(map(str, s['a']))}  {s.get('tag', '')}")
+        for k in prints: print(f'photo {k}:', CREDITS[k][self.lang] + '  <- add this to Sources / Fuentes of the post' if k in CREDITS else 'no source known (not in scripts/photo_credits.json): shown without a source line')
         if long: print('LONG SHOTS (over 4.2 s, add a tag to the line):', long)
 
     def stills(self):
@@ -212,7 +218,7 @@ class Reel:
     def key(self, a):
         """A part is filmed again only when something seen in it (or the drawing code) changed."""
         P = json.load(open(os.path.join(self.dir, 'plan.json'))); t0, t1 = a / FPS - 1.2, (a + PART) / FPS + 1.2; near = lambda L: [x for x in L if x['s'] < t1 and x['e'] > t0]; h = hashlib.md5()
-        h.update(json.dumps([near(P['shots']), near(P['caps']), near(P['titles']), [b for b in P['beats'] if t0 - 1 < b[0] < t1], P['end'] if t1 > P['total'] - 4 else 0, P['total'] if t1 > P['total'] else 0, P.get('hook') if t0 < 3.4 else 0], ensure_ascii=False).encode())
+        h.update(json.dumps([near(P['shots']), near(P['caps']), near(P['titles']), P.get('credits'), [b for b in P['beats'] if t0 - 1 < b[0] < t1], P['end'] if t1 > P['total'] - 4 else 0, P['total'] if t1 > P['total'] else 0, P.get('hook') if t0 < 3.4 else 0], ensure_ascii=False).encode())
         for f in ('lib.js', 'base.js', 'more.js', 'head.js', 'player.js'): h.update(open(os.path.join(HERE, f), 'rb').read())
         return h.hexdigest()[:8]
 

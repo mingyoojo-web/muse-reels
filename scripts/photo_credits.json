@@ -1,0 +1,42 @@
+{
+ "flag_down": {
+  "en": "PHOTO: U.S. NAVY / NATIONAL ARCHIVES, 80-G-391464",
+  "es": "FOTO: U.S. NAVY / NATIONAL ARCHIVES, 80-G-391464",
+  "shows": "The flag of Japan is lowered at the Government-General building, Seoul, September 9, 1945 (taken by a USS San Francisco photographer)",
+  "rights": "Official U.S. Navy photograph (public domain in the United States)",
+  "page": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/japansur/js-10t.htm",
+  "file": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g390000/g391464.jpg"
+ },
+ "flag_up": {
+  "en": "PHOTO: U.S. NAVY / NATIONAL ARCHIVES, 80-G-391465",
+  "es": "FOTO: U.S. NAVY / NATIONAL ARCHIVES, 80-G-391465",
+  "shows": "The flag of the United States is raised at the same place, September 9, 1945",
+  "rights": "Official U.S. Navy photograph (public domain in the United States)",
+  "page": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/japansur/js-10t.htm",
+  "file": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g390000/g391465.jpg"
+ },
+ "surrender": {
+  "en": "PHOTO: U.S. NAVY / NATIONAL ARCHIVES, 80-G-347701",
+  "es": "FOTO: U.S. NAVY / NATIONAL ARCHIVES, 80-G-347701",
+  "shows": "The surrender ceremony inside the building, September 9, 1945; the Japanese delegation sits on the right side of the table",
+  "rights": "Official U.S. Navy photograph (public domain in the United States)",
+  "page": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/japansur/js-10t.htm",
+  "file": "https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g340000/g347701.jpg"
+ },
+ "dome_site": {
+  "en": "PHOTO: SEOUL METROPOLITAN GOVERNMENT, 1995 (CC BY 4.0)",
+  "es": "FOTO: GOBIERNO METROPOLITANO DE SEÚL, 1995 (CC BY 4.0)",
+  "shows": "The demolition site, September 1995 (code 01100206Ca2000)",
+  "rights": "KOGL Type 1 and CC BY 4.0: credit needed; commercial use and changes allowed. Credit line of the archive: 서울경관기록화 사업 1995, 서울특별시",
+  "page": "https://data.si.re.kr/photo/01100206ca2000",
+  "file": "https://data.si.re.kr/sites/default/files/photos/01100206Ca2000.jpg"
+ },
+ "dome_gone": {
+  "en": "PHOTO: SEOUL METROPOLITAN GOVERNMENT, 1996 (CC BY 4.0)",
+  "es": "FOTO: GOBIERNO METROPOLITANO DE SEÚL, 1996 (CC BY 4.0)",
+  "shows": "The empty place in front of the palace after the demolition, November 1996 (code 01100229Ca1000)",
+  "rights": "KOGL Type 1 and CC BY 4.0: credit needed; commercial use and changes allowed. Credit line of the archive: 서울경관기록화 사업, 서울특별시",
+  "page": "https://data.si.re.kr/photo/01100229ca1000",
+  "file": ""
+ }
+}

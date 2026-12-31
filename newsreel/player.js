@@ -29,4 +29,6 @@ function draw(t){const S=PLAN.shots;let i=S.findIndex(s=>t<s.e);if(i<0)i=S.lengt
   else if(q.k==='shout')shoutText(o,v,q.w,q.y||352,q.size||132,q.t,ss(q.at,q.at+.13,v)*1)}
  // the cover's headline stays in place from the first frame (the cover itself) and moves up a little; the place and the year are its small label
  if(hk){const q=ss(.08,.42,t),z=lerp(1,.68,q);o.save();o.globalAlpha=1-ss(PLAN.hook.e-.1,PLAN.hook.e,t);o.translate(CX,lerp(HS.top,236,q));o.scale(z,z);o.drawImage(HS.c,-CX,-HS.top);o.restore()}
+ // where a real photo comes from, in small type under the captions
+ if(s.k==='print'&&(PLAN.credits||{})[a[0]]){o.save();o.font='800 24px Archivo';o.letterSpacing='1px';o.textAlign='center';o.textBaseline='middle';const c=PLAN.credits[a[0]],w=Math.min(o.measureText(c).width,860);o.globalAlpha=.92;o.fillStyle='rgba(14,11,10,.72)';o.fillRect(CX-w/2-16,1302,w+32,44);o.fillStyle=INK;o.fillText(c,CX,1325,860);o.restore()}
  if(s.tag&&!hk)tag(o,s.tag,ss(.0,.12,t-Math.max(s.s,PLAN.hook&&s.hk?PLAN.hook.e:0)));caps(o,t)}

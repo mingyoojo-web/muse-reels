@@ -126,7 +126,7 @@ all of this off, only to remake an episode from before that day. The strips are 
 | `anchor` | a knife cuts the anchor rope over the stern (it goes at 60% of the shot) |
 | `pows` | prisoners without caps or rifles walking away on a road, two guards, from behind |
 | `wreck` | a lost landing ship on the sea floor |
-| `print:KEY`, `print:KEY\|x,y,zoom` | one of the user's photos (`scripts/photos/KEY.jpg`) as a print on a desk, whole or nearer at a point (shares of its width and height). Several keys in one episode are fine |
+| `print:KEY`, `print:KEY\|x,y,zoom` | one of the user's photos (`scripts/photos/KEY.jpg`) as a print on a desk, whole or nearer at a point (shares of its width and height). Several keys in one episode are fine. With an entry in `scripts/photo_credits.json` its source stands under the captions. `print:KEY!or=wreckage`: the drawn shot while the photo is not there |
 | `stadium`, `stadium:run`, `stadium:tunnel` | the 1936 stadium (no signs, no flags); the winner from behind on the last straight; seen from the dark gate |
 | `race`, `race:lead`, `race:boy` | many runners from behind; one ahead between spectators; a poor boy running along a frozen river |
 | `podium`, `podium:near` | the medal ceremony from behind, heads bowed |
