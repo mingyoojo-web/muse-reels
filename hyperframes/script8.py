@@ -1,7 +1,7 @@
 """8-slot script check for the reels (from 2026-12-19; the user's prompt is ../SCRIPT_PROMPT.md).
 
 Every episode lists one slot number per line in `slots`, in order, using all eight:
-  1 hook (year and place in the first sentence)   2 tease (a question the episode answers)
+  1 hook (the event itself, from the first word)  2 tease (a question the episode answers)
   3 body 1 (background; from EP 2 the recap line)  4 turn ("but the real reason was something else")
   5 body 2 (what happened)                         6 second turn (raise the tension once more)
   7 body 3 (the strongest fact; answers slot 2)    8 close (one ask only: the next-episode tease)
@@ -10,6 +10,9 @@ Usage:
   python3 script8.py hf_<slug> <en|es> <n>                      check, then print the labelled and the final script
   python3 script8.py hf_<slug> <en|es> <n> --rows <post date>   JSON rows for the sheet tab 대본
 hfreel.py runs the same check before narration and stops on an error.
+
+Slot 1 since 2026-12-31 (approved by the user): the first sentence starts with what happens, not with the place and the date.
+Those took 2.4 to 3.8 s before anything happened. They are small type on the screen now (`place` of the cover, `#LABEL` of a shot).
 """
 import importlib, json, os, re, sys, unicodedata
 
@@ -18,6 +21,9 @@ WORDS = (130, 160)          # per language, from the caption text
 SENT_WARN, SENT_MAX = 14, 18  # "about 12 words a sentence"
 FILM = re.compile(r"\b(movie|movies|film|films|k-movie|pel[ií]cula|pel[ií]culas|filme|cine)\b", re.I)
 YEAR = re.compile(r"\b(1[0-9]{3}|20[0-9]{2})\b")
+MONTH = re.compile(r"\b(january|february|april|june|july|august|september|october|november|december|(?:march|may) [0-9]+|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b", re.I)
+PLACE_FIRST = re.compile(r"^(?:In|En|At)?\s*[A-ZÁÉÍÓÚÑ][\wÀ-ž'-]*(?: [A-ZÁÉÍÓÚÑ][\wÀ-ž'-]*)?,")   # "Shanghai, ...", "En Seúl, ..."
+HOOK = dict(en=(9, 17), es=(10, 19))   # most words in the first sentence, and in the whole of slot 1
 # Spanish diminutives: these are always wrong in our stories (death, war, prison); other words ending in -ito/-ita/-illo
 # are only listed for a look, since most are ordinary words (ejército, grito, necesita, castillo, gatillo).
 DIMINUTIVES = set('''hoyito hoyitos cuerdita cuerditas poquito poquita poquitos chiquito chiquita chiquitos chiquillo chiquilla
@@ -71,9 +77,16 @@ def check(cfg, ep, lang, n):
                 errs.append(f'line {i + 1}: a sentence of {k} words, cut it (about 12): "{s.strip()}"')
             elif k > SENT_WARN:
                 warns.append(f'line {i + 1}: {k} words in "{s.strip()}" (about 12 is the aim)')
-    first = sentences(caps[0])[0] if caps and sentences(caps[0]) else ''
-    if not YEAR.search(first):
-        errs.append(f'slot 1: the first sentence needs the year and the place: "{first.strip()}"')
+    first = sentences(caps[0])[0].strip() if caps and sentences(caps[0]) else ''
+    if not ep.get('old_hook'):   # old_hook=True: only to remake an episode from before 2026-12-31
+        a, b = HOOK[lang]
+        if YEAR.search(first) or MONTH.search(first) or PLACE_FIRST.search(first):
+            errs.append(f'slot 1: start with what happens, not with the place or the date (they go on the screen in small type): "{first}"')
+        if len(words(first)) > a:
+            errs.append(f'slot 1: the first sentence has {len(words(first))} words, {a} at most, so that the strong word is heard within 2 seconds: "{first}"')
+        k = sum(len(words(c)) for q, c in zip(slots, caps) if q == 1)
+        if k > b:
+            errs.append(f'slot 1 has {k} words, {b} at most (about 5 seconds)')
     if len(slots) == len(lines):
         by = {}
         for s, c in zip(slots, caps):

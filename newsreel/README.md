@@ -29,6 +29,13 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 - `post=dict(caption=..., hashtags=..., next=...)`: the post text for the site and the sheet.
 - `thumb=dict(head=[...], place=..., pic=...)`: the cover (`../thumbs/README.md`). `plan` stops without it; `film` makes it the first frame of the final file.
 
+## The first three seconds (since 2026-12-31)
+
+`plan` does this by itself for every episode: the headline of the cover (`thumb`: `head`, `place`) stays on the picture from the first frame until a cut near 2.8 s, a little smaller and
+higher than on the cover (y 236 to about 700); each shot that starts in the first 3 s lands with a push in and a low hit, 190 px lower than usual so that it stays in sight under the headline;
+a shot longer than 1.45 s is cut in two, the second half nearer (the plan says so: one more tag is better); `#LABEL` waits until the headline is gone. `old_hook=True` in the episode turns
+all of this off, only to remake an episode from before that day. The strips are drawn by `head.js`, which the covers use too.
+
 ## Shot tags: `kind:arg|arg!modifier#LABEL`
 
 `#LABEL` is the small black label at the top (place, date). Keep shots between 1 and 4 seconds; the plan prints the ones that are too long.
@@ -145,6 +152,16 @@ The same format as the HyperFrames modules (EN and ES dicts, `slots`, lines with
 | `park:set` | the stage in the park before the ceremony, one man looking at it from behind |
 | `warship`, `signer`, `signer:cane`, `signer:table` | the deck of a battleship with sailors and a table (1945); a man in a top hat with a cane from behind; his legs; at the table |
 | `markers`, `markers:pull` | a village graveyard with wooden name markers; a man from behind with the markers in his arms, the graves have none |
+| `titlecard`, `titlecard:close` | somebody from behind in front of a screen with 100일의 거짓말 in our own letters (font `kr5-900.woff2`); only the screen. For The Fallen Dome EP 1 only |
+| `capitol`, `capitol:dome`, `capitol:night` | the Government-General building in Seoul (1926 to 1995) by day with people; near its dome; at night with lit windows |
+| `capitol:block` | it rises, with scaffolds, in front of the king's throne hall until nothing of the hall can be seen (give it 3 s or more) |
+| `capitol:flagdown` | the flag of Japan comes down in front of it (1945) |
+| `crane`, `crane:near` | August 15, 1995: a crane lifts the spire off the dome, the crowd from behind; near |
+| `wreckage` | the building half gone, an excavator, rubble (1996; it was not blown up) |
+| `pit`, `pit:near`, `pit:sun` | the round pit with the spire half in the ground, visitors on the rim looking down; near; against the low sun |
+| `governor` | a general from behind in front of a wall map of Korea |
+| `signing` | a sheet, a sleeve and a pen from above (the surrender of 1945) |
+| `worker`, `worker:bag` | a man in a cap with a tool bag walks up to a dark door between two guards, from behind (Kim Ik-sang, 1921); the bag |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
@@ -166,4 +183,4 @@ The Hangul/hanja font `fonts/kr-900.woff2` holds only some letters; to add more,
 ## Files
 
 `newsreel.py` timing, sound, film · `film.js` headless Chrome · `player.js` text and time line · `base.js` flag, crowd, feet, photo, cell, door ·
-`more.js` the other shots · `lib.js` noise, cloth flag, press-photo shader · `korea.js` coastlines (Natural Earth, public domain) · `sound/` shouts and music (ours)
+`more.js` the other shots · `head.js` the headline strips (also for the covers) · `lib.js` noise, cloth flag, press-photo shader · `korea.js` coastlines (Natural Earth, public domain) · `sound/` shouts and music (ours)

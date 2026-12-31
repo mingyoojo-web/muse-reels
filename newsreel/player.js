@@ -9,13 +9,17 @@ function caps(g,t){const c=PLAN.caps.find(c=>t>=c.s&&t<c.e);if(!c)return;g.save(
  const meas=r=>r.reduce((a,w)=>a+g.measureText(w.t).width,0)+fs*.27*(r.length-1);let mw=Math.max(...rows.map(meas));if(mw>760){fs*=760/mw;g.font=`800 ${fs}px Archivo`}g.textBaseline='middle';const z=lerp(.92,1,ss(c.s,c.s+.09,t));g.translate(CX,1146);g.scale(z,z);const lh=fs*1.28;rows.forEach((r,ri)=>{let x=-meas(r)/2;const y=(ri-(rows.length-1)/2)*lh;for(const w of r){const ww=g.measureText(w.t).width;if(t>=w.s&&t<w.e){g.fillStyle=RED;g.fillRect(x-fs*.15,y-fs*.62,ww+fs*.3,fs*1.2)}else{g.lineWidth=fs*.175;g.lineJoin='round';g.strokeStyle='rgba(12,10,9,.9)';g.strokeText(w.t,x,y+3)}g.fillStyle='#fbf5e6';g.fillText(w.t,x,y+3);x+=ww+fs*.27}});g.restore()}
 SHOTS.black=(g)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);return{ct:0}};
 SHOTS.end=(g,u)=>{g.drawImage(door,20,0,W,H,0,0,W,H);return{ct:.5,shake:0}};
-async function build(plan){PLAN=plan;flagInit();postInit();photo=new Image();photo.src=plan.photo||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';await photo.decode();PRINTS={};for(const k in plan.prints||{}){PRINTS[k]=new Image();PRINTS[k].src=plan.prints[k];await PRINTS[k].decode()}buildGirl();buildFlagShot();buildCrowd();buildFeet();if(plan.photo)buildPhoto();buildCell();buildMore();stage=mk(W,H);cv=document.getElementById('c');return plan.shots.length+' shots, '+folk.length+' people'}
+let HS=null;
+async function build(plan){PLAN=plan;flagInit();postInit();photo=new Image();photo.src=plan.photo||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';await photo.decode();PRINTS={};for(const k in plan.prints||{}){PRINTS[k]=new Image();PRINTS[k].src=plan.prints[k];await PRINTS[k].decode()}buildGirl();buildFlagShot();buildCrowd();buildFeet();if(plan.photo)buildPhoto();buildCell();buildMore();stage=mk(W,H);HS=plan.hook?headSheet(plan.hook):null;cv=document.getElementById('c');return plan.shots.length+' shots, '+folk.length+' people'}
 function draw(t){const S=PLAN.shots;let i=S.findIndex(s=>t<s.e);if(i<0)i=S.length-1;const s=S[i],u=t-s.s,d=s.e-s.s;const g=stage.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.shadowColor='transparent';
  const a=s.a||[];if(s.k==='door'&&i>0){const p=S[i-1];a.under=()=>SHOTS[p.k](g,t-p.s,Math.max(d+p.e-p.s,t-p.s+.01),p.a||[])}if(s.t0!=null)a.t0=s.t0;
- const r=SHOTS[s.k](g,u,d,a)||{};let fl=r.fl||0;const nx=S[i+1];
+ const r=SHOTS[s.k](g,u+(s.u0||0),s.d0||d,a)||{};let fl=r.fl||0;const nx=S[i+1];
  if(s.flash)fl=Math.max(fl,Math.pow(1-cl(u/.55),1.7));if(nx&&nx.flash)fl=Math.max(fl,ss(s.e-.1,s.e,t)*.9);
  let sh=(r.shake||0)*5;for(const[b,v]of PLAN.beats||[])if(t>=b&&t<b+.9)sh=Math.max(sh,v*5*Math.exp(-(t-b)*4.5));
- const o=cv.getContext('2d');o.setTransform(1,0,0,1,0,0);o.fillStyle='#000';o.fillRect(0,0,W,H);if(s.k==='black')return;const p=post(stage,t,Math.min(1,fl),1,r.ct??.55);if(sh>.3)o.drawImage(p,Math.sin(t*90)*sh-15,Math.cos(t*77)*sh-15,W+30,H+30);else o.drawImage(p,0,0);
+ const o=cv.getContext('2d');o.setTransform(1,0,0,1,0,0);o.fillStyle='#000';o.fillRect(0,0,W,H);if(s.k==='black')return;const p=post(stage,t,Math.min(1,fl),1,r.ct??.55),hk=PLAN.hook&&t<PLAN.hook.e;
+ // the first seconds: every shot lands with a hard push in, lower and nearer, so that it moves at once and stays in sight under the headline
+ if(s.hk){const z=((hk?1.2:1.02)+.15*Math.exp(-u*9)+.05*u)*(s.nr?1.3:1),x=Math.sin(t*90)*sh,y=Math.cos(t*77)*sh+(hk?190:0);o.drawImage(p,CX-W*z/2+x,H/2-H*z/2+y,W*z,H*z)}
+ else if(sh>.3)o.drawImage(p,Math.sin(t*90)*sh-15,Math.cos(t*77)*sh-15,W+30,H+30);else o.drawImage(p,0,0);
  if(r.words){const w=r.words;press(o,w.big,CX,740,112,INK,w.k,2);o.globalAlpha=w.k;o.fillStyle=RED;o.fillRect(CX-60,790,120,8);o.globalAlpha=1;press(o,w.small,CX,872,46,INK,w.k,10,'Archivo')}
  if(r.ink){const w=r.ink;press(o,w.big,CX,770,210,DARK,w.k,2,'Abril',640);press(o,w.small,CX,880,44,'#a3231a',w.k2,4,'Archivo',640)}
  if(s.k==='end'){const E=PLAN.end;press(o,E.a,CX,600,44,INK,ss(.1,.22,u),8,'Archivo');press(o,E.b,CX,800,210,INK,ss(.25,.4,u),2);o.globalAlpha=ss(.4,.5,u);o.fillStyle=RED;o.fillRect(CX-60,846,120,8);o.globalAlpha=1;press(o,E.c,CX,960,74,INK,ss(.45,.6,u),1);press(o,E.d,CX,1160,30,INK,ss(.8,1.0,u)*.8,6,'Archivo')}
@@ -23,4 +27,6 @@ function draw(t){const S=PLAN.shots;let i=S.findIndex(s=>t<s.e);if(i<0)i=S.lengt
   if(q.k==='press'){const A=ss(0,.12,v);press(o,q.t,CX,q.y+(1-A)*16,q.size,INK,A*f,q.ls||0,q.font||'Abril')}
   else if(q.k==='cry'){o.save();o.font='900 196px KR';o.textAlign='center';o.textBaseline='middle';const ws=q.w.map(v=>o.measureText(v[0]).width),tw=ws.reduce((a,b)=>a+b,0);let x=CX-tw/2;q.w.forEach((c,i)=>{const k=ss(c[1],c[1]+.1,v);if(k>0){o.save();o.translate(x+ws[i]/2,560);const z=lerp(1.3,1,k);o.scale(z,z);o.globalAlpha=k;o.shadowColor='rgba(0,0,0,.7)';o.shadowBlur=26;o.fillStyle=INK;o.fillText(c[0],0,0);o.restore()}x+=ws[i]});o.restore();press(o,q.t,CX,732,46,INK,ss(q.w[q.w.length-1][1],q.w[q.w.length-1][1]+.12,v),3,'Archivo')}
   else if(q.k==='shout')shoutText(o,v,q.w,q.y||352,q.size||132,q.t,ss(q.at,q.at+.13,v)*1)}
- if(s.tag)tag(o,s.tag,ss(.0,.12,u));caps(o,t)}
+ // the cover's headline stays in place from the first frame (the cover itself) and moves up a little; the place and the year are its small label
+ if(hk){const q=ss(.08,.42,t),z=lerp(1,.68,q);o.save();o.globalAlpha=1-ss(PLAN.hook.e-.1,PLAN.hook.e,t);o.translate(CX,lerp(HS.top,236,q));o.scale(z,z);o.drawImage(HS.c,-CX,-HS.top);o.restore()}
+ if(s.tag&&!hk)tag(o,s.tag,ss(.0,.12,t-Math.max(s.s,PLAN.hook&&s.hk?PLAN.hook.e:0)));caps(o,t)}

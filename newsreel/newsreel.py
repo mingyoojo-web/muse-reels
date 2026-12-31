@@ -82,6 +82,7 @@ class Reel:
         if self.e.black: S.append(dict(k='black', a=[], s=self.e.speech_end, e=self.e.speech_end + self.e.black))
         S.append(dict(k='end', a=[], s=S[-1]['e'], e=self.total))
         for a, b in zip(S, S[1:]): b['s'] = a['e']
+        self.hook = self.first3(S)
         for g in self.e.caption_groups(): caps.append(dict(s=round(g['start'], 3), e=round(g['end'], 3), words=[dict(t=w['text'], s=max(g['start'], w['start'] - .03), e=w['end']) for w in g['words']]))
         for ln in self.e.lines:   # the hook line has captions here too
             if ln['hook']:
@@ -90,6 +91,20 @@ class Reel:
                     cur.append(w)
                     if i == len(ws) - 1 or re.search(r'[.!?,;:]$', w['text']) or (len(cur) >= 4 and w['text'].lower() not in hfreel.WEAK[self.lang]): caps.append(dict(s=cur[0]['start'] - .05, e=(ws[i + 1]['start'] - .05) if i + 1 < len(ws) else min(ln['end'] - .03, w['end'] + .35), words=[dict(t=q['text'], s=q['start'] - .03, e=q['end']) for q in cur])); cur = []
         caps.sort(key=lambda c: c['s']); return S, titles, caps
+
+    def first3(self, S):
+        """The first three seconds (the user, 2026-12-31): the cover's headline stays on the picture, a new picture about every second, each landing with a push."""
+        if self.ep.get('opening') or self.ep.get('old_hook'): return None
+        i = 0
+        while i < len(S) and S[i]['s'] < 2.9:   # a picture that stays longer than 1.45 s is cut in two: the second half jumps nearer
+            s = S[i]; d = s['e'] - s['s']
+            if min(s['e'], 3.6) - s['s'] > 1.45 and 'u0' not in s and s['k'] != 'end':
+                m = s['s'] + min(d / 2, 1.2); q = dict(s, s=m, u0=m - s['s'], d0=d, nr=1); q.pop('flash', None); s.update(e=m, d0=d); S.insert(i + 1, q); print(f"first 3 s: {s['k']} stayed {d:.1f} s, cut in two with a jump nearer (a second picture is better: one more tag with !w=word)")
+            i += 1
+        cut = [s['s'] for s in S if 2.2 <= s['s'] <= 3.4]; e = min(cut, key=lambda x: abs(x - 2.8)) if cut else 2.8
+        for s in S:
+            if s['s'] < 3 and s['k'] != 'end': s['hk'] = 1; self.beats.append([s['s'], 1.1]); self.sound.append((s['s'] + .01, '@slam' if s['s'] < .1 else '@thump', .5))
+        a, ep = thumb.arc_of(self.e.modname, self.n); c = thumb.spec(a, ep, self.n, self.lang); return dict({k: c[k] for k in ('head', 'place', 'y', 'w', 'maxH', 'tilt', 'accent', 'accentInk', 'seed') if c.get(k) is not None}, e=round(e, 3))
 
     def fx(self, d):
         s, k, a, F = d['s'], d['k'], d['a'], self.sound
@@ -182,7 +197,7 @@ class Reel:
                 key = s['a'][0]; f = next((p for d in hfreel.PHOTO_DIRS for p in [os.path.join(d, key + '.jpg')] if os.path.exists(p)), None)
                 if not f: raise SystemExit(f'photo missing: {key}.jpg (looked in {hfreel.PHOTO_DIRS})')
                 prints[key] = f
-        P = dict(fps=FPS, total=self.total, shots=S, caps=caps, titles=titles, beats=self.beats, photoFile=photo, printFiles=prints, end=dict(a=self.e.words.get('next', 'NEXT EPISODE'), b=b, c=c, d=self.e.cfg['series'].upper()))
+        P = dict(fps=FPS, total=self.total, shots=S, caps=caps, titles=titles, beats=self.beats, hook=self.hook, photoFile=photo, printFiles=prints, end=dict(a=self.e.words.get('next', 'NEXT EPISODE'), b=b, c=c, d=self.e.cfg['series'].upper()))
         new = json.dumps(P, ensure_ascii=False); pf = os.path.join(self.dir, 'plan.json')
         open(pf, 'w').write(new)
         self.mix(); print(self.e.tag, 'total', self.total, 's, shots', len(S)); long = [(s['k'], round(s['s'], 1), round(s['e'] - s['s'], 1)) for s in S if s['e'] - s['s'] > 4.2 and s['k'] != 'end']
@@ -197,8 +212,8 @@ class Reel:
     def key(self, a):
         """A part is filmed again only when something seen in it (or the drawing code) changed."""
         P = json.load(open(os.path.join(self.dir, 'plan.json'))); t0, t1 = a / FPS - 1.2, (a + PART) / FPS + 1.2; near = lambda L: [x for x in L if x['s'] < t1 and x['e'] > t0]; h = hashlib.md5()
-        h.update(json.dumps([near(P['shots']), near(P['caps']), near(P['titles']), [b for b in P['beats'] if t0 - 1 < b[0] < t1], P['end'] if t1 > P['total'] - 4 else 0, P['total'] if t1 > P['total'] else 0], ensure_ascii=False).encode())
-        for f in ('lib.js', 'base.js', 'more.js', 'player.js'): h.update(open(os.path.join(HERE, f), 'rb').read())
+        h.update(json.dumps([near(P['shots']), near(P['caps']), near(P['titles']), [b for b in P['beats'] if t0 - 1 < b[0] < t1], P['end'] if t1 > P['total'] - 4 else 0, P['total'] if t1 > P['total'] else 0, P.get('hook') if t0 < 3.4 else 0], ensure_ascii=False).encode())
+        for f in ('lib.js', 'base.js', 'more.js', 'head.js', 'player.js'): h.update(open(os.path.join(HERE, f), 'rb').read())
         return h.hexdigest()[:8]
 
     def film(self, budget=540):
