@@ -152,6 +152,14 @@ all of this off, only to remake an episode from before that day. The strips are 
 | `park:set` | the stage in the park before the ceremony, one man looking at it from behind |
 | `warship`, `signer`, `signer:cane`, `signer:table` | the deck of a battleship with sailors and a table (1945); a man in a top hat with a cane from behind; his legs; at the table |
 | `markers`, `markers:pull` | a village graveyard with wooden name markers; a man from behind with the markers in his arms, the graves have none |
+| `markers:pull\|low` | the same man smaller: for the first three seconds, his head stays in sight under the headline |
+| `bowl`, `letter` | two hands hold out a white bowl of water; two hands hold a letter (strokes only) |
+| `vow`, `vow:book` | 丈夫出家生不還 in brush letters (font `kr6-900.woff2`, only these letters and 농민독본자유); the folded sheet goes into a book |
+| `nightclass`, `primer`, `primer:open` | a night class with a teacher from behind; the schoolbook 농민독본; a page with 자유 (freedom) |
+| `parting`, `parting:gone` | a man on a road from behind watches his mother walk away; the road is empty |
+| `laundry` | white sheets on lines, a man with a basket from behind (Qingdao) |
+| `path`, `path:empty`, `path:feet`, `path:search`, `path:dig`, `path:found` | a narrow path between an office and a rubbish dump with walkers; empty; feet passing; men with a lantern and shovels between graves; on the path; a suit, a hat and shoes on a cloth |
+| `caller` | a man in a lit doorway at night, only a shape |
 | `titlecard`, `titlecard:close` | somebody from behind in front of a screen with 100일의 거짓말 in our own letters (font `kr5-900.woff2`); only the screen. For The Fallen Dome EP 1 only |
 | `capitol`, `capitol:dome`, `capitol:night` | the Government-General building in Seoul (1926 to 1995) by day with people; near its dome; at night with lit windows |
 | `capitol:block` | it rises, with scaffolds, in front of the king's throne hall until nothing of the hall can be seen (give it 3 s or more) |
