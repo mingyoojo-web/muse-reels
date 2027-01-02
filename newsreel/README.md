@@ -170,6 +170,16 @@ all of this off, only to remake an episode from before that day. The strips are 
 | `governor` | a general from behind in front of a wall map of Korea |
 | `signing` | a sheet, a sleeve and a pen from above (the surrender of 1945) |
 | `worker`, `worker:bag` | a man in a cap with a tool bag walks up to a dark door between two guards, from behind (Kim Ik-sang, 1921); the bag |
+| `worker:low` | the same man smaller, his head stays in sight under the headline of the first three seconds |
+| `capitol:flagup` | the flag of Japan still flying in front of the domed building (1945) |
+| `bombs`, `dud`, `dud:go` | two round bombs on a cloth; one rolls over an office floor and lies still; the next one goes off (flash, smoke, nobody) |
+| `walkout`, `walkout:near` | he walks out between guards along the walls, a bright door ahead, from behind |
+| `wait`, `wait:near`, `wait:night` | a wife and a small daughter from behind, looking down an empty road; in a doorway at night |
+| `pier` | a quay with a steamer and a crowd in hats from behind, a general far off, a flash (Shanghai 1922) |
+| `parting:empty` | the road of `parting` with nobody on it |
+| `arch`, `arch:near`, `arch:scaf`, `arch:down`, `arch:dome`, `arch:side`, `arch:burn`, `arch:home` | Gwanghwamun, the palace gate: whole; near; with scaffolds; roofs gone and stones in rows; hiding the domed building; moved beside a wall; burning; back in its place today |
+| `hammer` | a hammer on a chisel, hands only, a stroke every 0.6 s |
+| `writer`, `writer:near` | a man writing at a desk under a lamp, from behind |
 | `road:man`, `led:man`, `house:man` | the older shots with a man of the 1890s instead of Yu |
 
 Modifiers: `!w=Word` start the shot when that caption word is said (use it often; it ties picture and words together) · `!at=3.0` start 3.0 s
