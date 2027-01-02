@@ -1,4 +1,4 @@
-"""Put a long YouTube film on the site (tab "유튜브 (YouTube)").
+"""Put a long YouTube film on the site (tab "롱폼 (YouTube)").
 
 Usage: python3 long_video.py SITE_DIR LONG_DIR PUBKEY.pem META.json
 SITE_DIR is a clone of branch main, LONG_DIR a clone (or worktree) of branch `long`. The film itself is too big for GitHub Pages
